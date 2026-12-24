@@ -4,6 +4,9 @@ import type { Metadata } from "next"
 import { CardGridSkeleton } from "@/components/feedback/loading-state"
 import { Container } from "@/components/layout/container"
 import { ListingsBrowserClient } from "@/components/marketplace/listings-browser-client"
+import { fetchServerCategories } from "@/lib/server-marketplace"
+
+export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
   title: "Browse Listings",
@@ -11,7 +14,9 @@ export const metadata: Metadata = {
     "Browse verified pre-owned electronics, laptops, cameras, audio gear, furniture, fashion, and bikes on AmerBazar.",
 }
 
-export default function ListingsPage() {
+export default async function ListingsPage() {
+  const categories = await fetchServerCategories()
+
   return (
     <React.Suspense
       fallback={
@@ -20,7 +25,7 @@ export default function ListingsPage() {
         </Container>
       }
     >
-      <ListingsBrowserClient />
+      <ListingsBrowserClient categories={categories} />
     </React.Suspense>
   )
 }

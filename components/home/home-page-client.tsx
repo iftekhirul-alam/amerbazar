@@ -10,6 +10,7 @@ import {
   Leaf,
   Lock,
   MessageSquareHeart,
+  PackageOpen,
   Search,
   ShieldCheck,
   Sparkles,
@@ -18,20 +19,18 @@ import {
   Tag,
   TrendingUp,
 } from "lucide-react"
-import { toast } from "sonner"
 
+import { EmptyState } from "@/components/feedback/empty-state"
 import { Container, Section, SectionHeading } from "@/components/layout/container"
 import { ProductCard } from "@/components/marketplace/product-card"
+import { useWishlist } from "@/components/marketplace/use-wishlist"
 import { FadeIn, Reveal } from "@/components/motion/reveal"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ButtonLink } from "@/components/ui/button-link"
 import { Input } from "@/components/ui/input"
-import {
-  MOCK_CATEGORIES,
-  MOCK_LISTINGS,
-  MOCK_TESTIMONIALS,
-} from "@/lib/mock-data"
+import { formatRelativeDate } from "@/lib/marketplace-api"
+import type { CategoryRecord, ListingRecord } from "@/lib/marketplace-types"
 
 const HOW_IT_WORKS = [
   {
@@ -84,20 +83,53 @@ const WHY_CHOOSE = [
   },
 ]
 
-const STATS = [
-  { value: "12,400+", label: "Active community members" },
-  { value: "4,850+", label: "Verified listings posted" },
-  { value: "4.9/5", label: "Average seller rating" },
-  { value: "38%", label: "Typical buyer savings" },
+const COMMUNITY_TESTIMONIALS = [
+  {
+    id: "t-1",
+    name: "Arifur Rahman",
+    role: "Verified Buyer",
+    location: "Dhanmondi, Dhaka",
+    rating: 5,
+    quote:
+      "Picked up a near-mint laptop far below retail. Every detail matched the photos and seller moderation gave me real peace of mind.",
+  },
+  {
+    id: "t-2",
+    name: "Nadia Karim",
+    role: "Approved Seller",
+    location: "Banani, Dhaka",
+    rating: 5,
+    quote:
+      "Listing my old mirrorless kit took under two minutes. The review system and clear buyer communication helped me sell quickly.",
+  },
+  {
+    id: "t-3",
+    name: "Tanvir Hossain",
+    role: "Community Member",
+    location: "GEC, Chattogram",
+    rating: 5,
+    quote:
+      "Clean design, zero spammy ads, and honest pricing. AmerBazar feels like the trustworthy local marketplace Bangladesh needs.",
+  },
 ]
 
-export function HomePageClient() {
+const STATS = [
+  { value: "100%", label: "Moderated listings" },
+  { value: "3 Roles", label: "Buyer, Seller & Admin" },
+  { value: "BDT", label: "Transparent local pricing" },
+  { value: "24/7", label: "Verified session security" },
+]
+
+export function HomePageClient({
+  featuredListings,
+  categories,
+}: {
+  featuredListings: ListingRecord[]
+  categories: CategoryRecord[]
+}) {
   const router = useRouter()
   const [searchQuery, setSearchQuery] = React.useState("")
-  const [wishlist, setWishlist] = React.useState<string[]>(["lst-1"])
-
-  const featuredListings = MOCK_LISTINGS.filter((item) => item.featured)
-  const popularCategories = MOCK_CATEGORIES.slice(0, 8)
+  const { isWishlisted, toggleWishlist } = useWishlist()
 
   function handleSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -105,14 +137,6 @@ export function HomePageClient() {
     router.push(
       trimmed ? `/listings?q=${encodeURIComponent(trimmed)}` : "/listings"
     )
-  }
-
-  function toggleWishlist(id: string) {
-    setWishlist((prev) => {
-      const exists = prev.includes(id)
-      toast(exists ? "Removed from wishlist (demo)" : "Saved to wishlist (demo)")
-      return exists ? prev.filter((item) => item !== id) : [...prev, id]
-    })
   }
 
   return (
@@ -134,8 +158,8 @@ export function HomePageClient() {
 
               <p className="text-body mt-4 max-w-xl text-base sm:text-lg">
                 Discover admin-reviewed laptops, smartphones, cameras,
-                furniture, and fashion across Bangladesh — built for honest
-                pricing and safe local trading.
+                furniture, and fashion across Bangladesh — powered by live
+                AmerBazar listings.
               </p>
 
               <form
@@ -167,23 +191,20 @@ export function HomePageClient() {
                 </Button>
               </form>
 
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <span className="font-medium text-heading">Popular:</span>
-                {[
-                  { label: "Laptops", href: "/listings?category=laptops" },
-                  { label: "Phones", href: "/listings?category=phones" },
-                  { label: "Cameras", href: "/listings?category=cameras" },
-                  { label: "Furniture", href: "/listings?category=furniture" },
-                ].map((chip) => (
-                  <Link
-                    key={chip.label}
-                    href={chip.href}
-                    className="rounded-full border border-border bg-card px-3 py-1 font-medium transition-colors hover:border-primary/40 hover:text-primary"
-                  >
-                    {chip.label}
-                  </Link>
-                ))}
-              </div>
+              {categories.length > 0 ? (
+                <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <span className="font-medium text-heading">Popular:</span>
+                  {categories.slice(0, 4).map((cat) => (
+                    <Link
+                      key={cat.id}
+                      href={`/listings?category=${cat.slug}`}
+                      className="rounded-full border border-border bg-card px-3 py-1 font-medium transition-colors hover:border-primary/40 hover:text-primary"
+                    >
+                      {cat.name}
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
             </FadeIn>
 
             <FadeIn delay={120} className="relative">
@@ -209,7 +230,10 @@ export function HomePageClient() {
                         Reviewed before going live
                       </p>
                     </div>
-                    <Badge variant="accent" className="hidden px-3 py-1.5 text-xs shadow-md sm:inline-flex">
+                    <Badge
+                      variant="accent"
+                      className="hidden px-3 py-1.5 text-xs shadow-md sm:inline-flex"
+                    >
                       <TrendingUp aria-hidden="true" />
                       Save up to 45%
                     </Badge>
@@ -242,7 +266,7 @@ export function HomePageClient() {
             <SectionHeading
               overline="Featured Listings"
               title="Top verified picks right now"
-              description="Hand-picked pre-owned deals from approved sellers across Bangladesh."
+              description="Live pre-owned listings approved by AmerBazar moderators."
               actions={
                 <ButtonLink
                   href="/listings"
@@ -257,35 +281,49 @@ export function HomePageClient() {
             />
           </Reveal>
 
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredListings.map((item, idx) => (
-              <Reveal key={item.id} delay={idx * 55}>
-                <ProductCard
-                  item={{
-                    id: item.id,
-                    slug: item.slug,
-                    title: item.title,
-                    price: item.price,
-                    originalPrice: item.originalPrice,
-                    currency: item.currency,
-                    image: item.images[0],
-                    condition: item.condition,
-                    status: item.status,
-                    location: item.location,
-                    postedLabel: item.postedLabel,
-                    featured: item.featured,
-                    seller: {
-                      name: item.seller.name,
-                      verified: item.seller.verified,
-                    },
-                  }}
-                  wishlisted={wishlist.includes(item.id)}
-                  onToggleWishlist={toggleWishlist}
-                  onAction={() => router.push(`/listings/${item.slug}`)}
-                  actionLabel="Details"
-                />
-              </Reveal>
-            ))}
+          <div className="mt-8">
+            {featuredListings.length > 0 ? (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {featuredListings.map((item, idx) => (
+                  <Reveal key={item.id} delay={idx * 55}>
+                    <ProductCard
+                      item={{
+                        id: item.id,
+                        slug: item.slug,
+                        title: item.title,
+                        price: item.price,
+                        currency: item.currency,
+                        image: item.images[0] ?? "",
+                        condition: item.condition,
+                        status: item.status,
+                        location: item.location,
+                        postedLabel: formatRelativeDate(item.createdAt),
+                        featured: item.isFeatured,
+                        seller: {
+                          name: "Verified Seller",
+                          verified: true,
+                        },
+                      }}
+                      wishlisted={isWishlisted(item.id)}
+                      onToggleWishlist={toggleWishlist}
+                      onAction={() => router.push(`/listings/${item.slug}`)}
+                      actionLabel="Details"
+                    />
+                  </Reveal>
+                ))}
+              </div>
+            ) : (
+              <EmptyState
+                icon={<PackageOpen className="size-6" aria-hidden="true" />}
+                title="No approved listings published yet"
+                description="Once sellers submit items and an admin approves them, live listings will appear right here."
+                actions={
+                  <ButtonLink href="/become-a-seller" className="rounded-full px-6">
+                    Become a Seller
+                  </ButtonLink>
+                }
+              />
+            )}
           </div>
         </Container>
       </Section>
@@ -297,7 +335,7 @@ export function HomePageClient() {
             <SectionHeading
               overline="Popular Categories"
               title="Browse by what you need"
-              description="Explore organized second-hand categories with clear condition grades."
+              description="Categories loaded live from AmerBazar-Server."
               actions={
                 <ButtonLink
                   href="/categories"
@@ -312,38 +350,57 @@ export function HomePageClient() {
             />
           </Reveal>
 
-          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {popularCategories.map((category, idx) => (
-              <Reveal key={category.slug} delay={(idx % 4) * 50}>
-                <Link
-                  href={`/listings?category=${category.slug}`}
-                  className="group card-interactive shadow-surface block overflow-hidden rounded-2xl border border-border/80 bg-card"
-                >
-                  <div className="aspect-[16/10] overflow-hidden bg-muted">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- Unsplash category art */}
-                    <img
-                      src={category.image}
-                      alt={category.name}
-                      className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="flex items-center justify-between gap-2 p-4">
-                    <div className="min-w-0">
-                      <h3 className="truncate text-sm font-semibold text-heading transition-colors group-hover:text-primary">
-                        {category.name}
-                      </h3>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        {category.count} items
-                      </p>
-                    </div>
-                    <ArrowRight
-                      aria-hidden="true"
-                      className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-                    />
-                  </div>
-                </Link>
-              </Reveal>
-            ))}
+          <div className="mt-8">
+            {categories.length > 0 ? (
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                {categories.slice(0, 8).map((category, idx) => (
+                  <Reveal key={category.id} delay={(idx % 4) * 50}>
+                    <Link
+                      href={`/listings?category=${category.slug}`}
+                      className="group card-interactive shadow-surface block overflow-hidden rounded-2xl border border-border/80 bg-card"
+                    >
+                      <div className="aspect-[16/10] overflow-hidden bg-muted">
+                        {category.image ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- dynamic backend image URL
+                          <img
+                            src={category.image}
+                            alt={category.name}
+                            className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="flex size-full items-center justify-center bg-secondary/60 text-primary">
+                            <Tag className="size-7" aria-hidden="true" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex items-center justify-between gap-2 p-4">
+                        <div className="min-w-0">
+                          <h3 className="truncate text-sm font-semibold text-heading transition-colors group-hover:text-primary">
+                            {category.name}
+                          </h3>
+                          {category.description ? (
+                            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                              {category.description}
+                            </p>
+                          ) : null}
+                        </div>
+                        <ArrowRight
+                          aria-hidden="true"
+                          className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                        />
+                      </div>
+                    </Link>
+                  </Reveal>
+                ))}
+              </div>
+            ) : (
+              <EmptyState
+                compact
+                icon={<Tag className="size-5" aria-hidden="true" />}
+                title="No categories created yet"
+                description="Administrators can create active categories via the backend API to organize listings."
+              />
+            )}
           </div>
         </Container>
       </Section>
@@ -422,12 +479,12 @@ export function HomePageClient() {
               align="center"
               overline="Community Stories"
               title="Trusted by buyers and sellers"
-              description="Real feedback from people rehoming electronics, cameras, and home essentials."
+              description="Feedback from people rehoming electronics, cameras, and home essentials."
             />
           </Reveal>
 
           <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {MOCK_TESTIMONIALS.map((item, idx) => (
+            {COMMUNITY_TESTIMONIALS.map((item, idx) => (
               <Reveal key={item.id} delay={idx * 70}>
                 <figure className="shadow-surface flex h-full flex-col rounded-2xl border border-border/80 bg-card p-6">
                   <div className="flex items-center justify-between">
@@ -479,8 +536,7 @@ export function HomePageClient() {
                   </h2>
                   <p className="mt-3 max-w-xl text-sm leading-relaxed text-primary-foreground/85 sm:text-base">
                     Apply for a seller account in minutes. Once approved, reach
-                    thousands of local buyers looking for fair-priced pre-owned
-                    essentials.
+                    buyers looking for fair-priced pre-owned essentials.
                   </p>
                   <div className="mt-7 flex flex-wrap gap-3">
                     <ButtonLink
@@ -521,8 +577,8 @@ export function HomePageClient() {
                       Seller badge + analytics included
                     </p>
                     <p className="mt-1 text-primary-foreground/80">
-                      Track listing views, orders, and buyer ratings from your
-                      dedicated seller dashboard.
+                      Manage listings, orders, and buyer ratings from your
+                      dashboard.
                     </p>
                   </div>
                 </div>

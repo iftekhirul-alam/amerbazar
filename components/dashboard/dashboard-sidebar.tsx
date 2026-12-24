@@ -2,26 +2,47 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, Settings, Store } from "lucide-react"
+import {
+  Heart,
+  LayoutDashboard,
+  Package,
+  Settings,
+  ShieldCheck,
+  Store,
+} from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
 type DashboardRole = "user" | "seller" | "admin"
 
-const navByRole: Record<
-  DashboardRole,
-  { title: string; href: string; icon: typeof LayoutDashboard; exact?: boolean }[]
-> = {
+type NavItem = {
+  title: string
+  href: string
+  icon: typeof LayoutDashboard
+  exact?: boolean
+}
+
+const navByRole: Record<DashboardRole, NavItem[]> = {
   user: [
     { title: "Overview", href: "/dashboard", icon: LayoutDashboard, exact: true },
+    { title: "Wishlist", href: "/dashboard/wishlist", icon: Heart },
+    { title: "Become a Seller", href: "/become-a-seller", icon: Store },
     { title: "Settings", href: "/profile", icon: Settings, exact: true },
   ],
   seller: [
     { title: "Overview", href: "/dashboard", icon: LayoutDashboard, exact: true },
+    { title: "My Listings", href: "/dashboard/listings", icon: Package },
+    { title: "Wishlist", href: "/dashboard/wishlist", icon: Heart },
     { title: "Settings", href: "/profile", icon: Settings, exact: true },
   ],
   admin: [
     { title: "Overview", href: "/dashboard", icon: LayoutDashboard, exact: true },
+    {
+      title: "Moderate Listings",
+      href: "/dashboard/admin/listings",
+      icon: ShieldCheck,
+    },
+    { title: "Wishlist", href: "/dashboard/wishlist", icon: Heart },
     { title: "Settings", href: "/profile", icon: Settings, exact: true },
   ],
 }
@@ -47,8 +68,10 @@ export function DashboardSidebar({ role }: { role: DashboardRole }) {
             <Store className="size-3.5" aria-hidden="true" />
             Seller
           </span>
+        ) : role === "admin" ? (
+          "Admin"
         ) : (
-          "Workspace"
+          "Buyer"
         )}
       </p>
       {items.map((item) => {

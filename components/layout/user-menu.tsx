@@ -6,9 +6,11 @@ import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import {
   ChevronDown,
+  Heart,
   LayoutDashboard,
   LogOut,
   Settings,
+  ShieldCheck,
   Store,
 } from "lucide-react"
 
@@ -118,6 +120,22 @@ export function UserMenu({ user }: { user: AuthUser }) {
           <LayoutDashboard />
           Dashboard
         </DropdownMenuItem>
+        <DropdownMenuItem render={<Link href="/dashboard/wishlist" />}>
+          <Heart />
+          Wishlist
+        </DropdownMenuItem>
+        {isApprovedSeller(user) && user.role !== "admin" ? (
+          <DropdownMenuItem render={<Link href="/dashboard/listings" />}>
+            <Store />
+            My Listings
+          </DropdownMenuItem>
+        ) : null}
+        {user.role === "admin" ? (
+          <DropdownMenuItem render={<Link href="/dashboard/admin/listings" />}>
+            <ShieldCheck />
+            Moderate Listings
+          </DropdownMenuItem>
+        ) : null}
         {showSellerLink ? (
           <DropdownMenuItem render={<Link href="/become-a-seller" />}>
             <Store />
