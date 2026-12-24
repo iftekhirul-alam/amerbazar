@@ -82,10 +82,10 @@ export function SectionHeading({
       )}
     >
       <div className={cn(align === "left" && "max-w-2xl")}>
-        {overline ? <p className="text-overline">{overline}</p> : null}
-        <h2 className={cn("text-heading", overline && "mt-1.5")}>{title}</h2>
+        {overline ? <p className="type-overline">{overline}</p> : null}
+        <h2 className={cn("type-heading", overline && "mt-1.5")}>{title}</h2>
         {description ? (
-          <p className="text-body mt-2">{description}</p>
+          <p className="type-body mt-2">{description}</p>
         ) : null}
       </div>
       {actions ? (

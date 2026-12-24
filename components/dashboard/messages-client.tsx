@@ -228,7 +228,7 @@ export function MessagesClient({ viewerId }: { viewerId: string }) {
                         {c.peer.name}
                       </p>
                       {c.unreadCount > 0 ? (
-                        <Badge variant="default" className="px-1.5 py-0 text-[10px]">
+                        <Badge variant="default" className="px-1.5 py-0 text-xs">
                           {c.unreadCount}
                         </Badge>
                       ) : null}
@@ -318,7 +318,7 @@ export function MessagesClient({ viewerId }: { viewerId: string }) {
                       >
                         {msg.body}
                       </div>
-                      <span className="mt-1 px-1 text-[10px] text-muted-foreground">
+                      <span className="mt-1 px-1 text-xs text-muted-foreground">
                         {formatRelativeDate(msg.createdAt)}
                       </span>
                     </div>

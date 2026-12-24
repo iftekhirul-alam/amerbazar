@@ -45,8 +45,8 @@ export default function ContactPage() {
           <Badge variant="secondary" className="mb-3">
             Support &amp; Feedback
           </Badge>
-          <h1 className="text-display">Contact AmerBazar</h1>
-          <p className="text-body mt-3 max-w-2xl text-base">
+          <h1 className="type-display">Contact AmerBazar</h1>
+          <p className="type-body mt-3 max-w-2xl text-base">
             Questions about selling, buying safely, or reporting a listing? Our
             team is happy to help.
           </p>

@@ -158,7 +158,7 @@ export function AiAssistantWidget() {
                 <p className="font-heading text-sm font-bold">
                   AmerBazar Assistant
                 </p>
-                <p className="text-[11px] opacity-85">
+                <p className="text-xs opacity-85">
                   Powered by Gemini · Live listings
                 </p>
               </div>
@@ -253,9 +253,9 @@ export function AiAssistantWidget() {
                           <div className="mt-1 flex flex-wrap items-center gap-1.5">
                             <ConditionBadge
                               condition={item.condition}
-                              className="px-1.5 py-0 text-[10px]"
+                              className="px-1.5 py-0 text-xs"
                             />
-                            <span className="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground">
+                            <span className="inline-flex items-center gap-0.5 text-xs text-muted-foreground">
                               <MapPin className="size-2.5" aria-hidden="true" />
                               {item.location}
                             </span>
@@ -276,7 +276,7 @@ export function AiAssistantWidget() {
                         key={prompt}
                         type="button"
                         onClick={() => void handleSend(prompt)}
-                        className="rounded-full border border-primary/25 bg-secondary/50 px-2.5 py-1 text-[11px] font-medium text-secondary-foreground transition-colors hover:bg-secondary"
+                        className="rounded-full border border-primary/25 bg-secondary/50 px-2.5 py-1 text-xs font-medium text-secondary-foreground transition-colors hover:bg-secondary"
                       >
                         {prompt}
                       </button>

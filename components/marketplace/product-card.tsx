@@ -196,7 +196,7 @@ export function ProductCard({
               {item.seller.avatar ? (
                 <AvatarImage src={item.seller.avatar} alt="" />
               ) : null}
-              <AvatarFallback className="bg-secondary text-[10px] font-semibold text-secondary-foreground">
+              <AvatarFallback className="bg-secondary text-xs font-semibold text-secondary-foreground">
                 {getInitials(item.seller.name)}
               </AvatarFallback>
             </Avatar>

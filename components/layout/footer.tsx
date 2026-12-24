@@ -21,7 +21,7 @@ export function Footer() {
         {/* Newsletter banner */}
         <div className="mb-12 grid gap-6 rounded-2xl border border-primary/15 bg-secondary/45 p-6 md:grid-cols-[1.1fr_0.9fr] md:items-center md:p-8">
           <div>
-            <p className="text-overline">Stay in the loop</p>
+            <p className="type-overline">Stay in the loop</p>
             <h2 className="mt-1 font-heading text-xl font-bold tracking-tight text-heading sm:text-2xl">
               Fresh pre-owned finds, straight to your inbox.
             </h2>

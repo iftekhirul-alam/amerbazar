@@ -303,7 +303,7 @@ export function ImageInput({
                 <X className="size-3" aria-hidden="true" />
               </button>
               {index === 0 && multiple ? (
-                <span className="absolute bottom-1 left-1 rounded bg-foreground/75 px-1.5 py-0.5 text-[10px] font-medium text-background">
+                <span className="absolute bottom-1 left-1 rounded bg-foreground/75 px-1.5 py-0.5 text-xs font-medium text-background">
                   Thumbnail
                 </span>
               ) : null}

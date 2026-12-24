@@ -183,7 +183,7 @@ export function NotificationsClient() {
                       {item.title}
                     </p>
                     {item.emailStatus === "sent" ? (
-                      <Badge variant="secondary" className="gap-1 text-[10px]">
+                      <Badge variant="secondary" className="gap-1 text-xs">
                         <Mail className="size-2.5" />
                         Emailed
                       </Badge>

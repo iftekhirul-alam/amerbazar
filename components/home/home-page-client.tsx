@@ -151,12 +151,12 @@ export function HomePageClient({
                 AmerBazar · আমার বাজার
               </Badge>
 
-              <h1 className="text-display mt-5">
+              <h1 className="type-display mt-5">
                 Buy &amp; sell pre-owned goods with{" "}
                 <span className="text-primary">neighbors you trust</span>.
               </h1>
 
-              <p className="text-body mt-4 max-w-xl text-base sm:text-lg">
+              <p className="type-body mt-4 max-w-xl text-base sm:text-lg">
                 Discover admin-reviewed laptops, smartphones, cameras,
                 furniture, and fashion across Bangladesh — powered by live
                 AmerBazar listings.
@@ -432,7 +432,7 @@ export function HomePageClient({
                   <h3 className="mt-5 font-heading text-lg font-semibold text-heading">
                     {step.title}
                   </h3>
-                  <p className="text-body mt-2 text-sm">{step.description}</p>
+                  <p className="type-body mt-2 text-sm">{step.description}</p>
                 </div>
               </Reveal>
             ))}

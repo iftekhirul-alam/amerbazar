@@ -90,7 +90,7 @@ export function UserMenu({ user }: { user: AuthUser }) {
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1.5">
               <p className="truncate text-sm font-semibold">{user.name}</p>
-              <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
+              <Badge variant="secondary" className="px-1.5 py-0 text-xs">
                 {roleLabels[user.role]}
               </Badge>
             </div>
@@ -106,7 +106,7 @@ export function UserMenu({ user }: { user: AuthUser }) {
                       ? "destructive"
                       : "warning"
                 }
-                className="mt-1 px-1.5 py-0 text-[10px]"
+                className="mt-1 px-1.5 py-0 text-xs"
               >
                 {sellerStatusLabels[user.sellerStatus]}
               </Badge>

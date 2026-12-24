@@ -176,9 +176,9 @@ export function ListingsBrowserClient({
     <div>
       <Section surface="mesh" className="py-10 md:py-14">
         <Container size="xl">
-          <p className="text-overline">Marketplace Catalog</p>
+          <p className="type-overline">Marketplace Catalog</p>
           <h1 className="text-heading mt-1.5 sm:text-4xl">Browse listings</h1>
-          <p className="text-body mt-2 max-w-2xl">
+          <p className="type-body mt-2 max-w-2xl">
             Live search, filtering, sorting, and pagination backed directly by
             AmerBazar-Server.
           </p>

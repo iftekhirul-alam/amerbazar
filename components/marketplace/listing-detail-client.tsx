@@ -184,7 +184,7 @@ export function ListingDetailClient({
                   <h2 className="font-heading text-lg font-semibold text-heading">
                     Description
                   </h2>
-                  <p className="text-body mt-2 whitespace-pre-line">
+                  <p className="type-body mt-2 whitespace-pre-line">
                     {listing.description}
                   </p>
                 </div>
@@ -338,7 +338,7 @@ export function ListingDetailClient({
                           ? seller.ratingAverage.toFixed(1)
                           : "New"}
                       </p>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         {seller.ratingCount} reviews
                       </p>
                     </div>

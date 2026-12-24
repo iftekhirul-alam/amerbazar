@@ -26,8 +26,8 @@ export default async function CategoriesPage() {
             {categories.length}{" "}
             {categories.length === 1 ? "active category" : "active categories"}
           </Badge>
-          <h1 className="text-display">Shop by category</h1>
-          <p className="text-body mt-3 max-w-2xl text-base">
+          <h1 className="type-display">Shop by category</h1>
+          <p className="type-body mt-3 max-w-2xl text-base">
             Categories are fetched live from AmerBazar-Server to organize
             verified pre-owned listings.
           </p>

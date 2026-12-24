@@ -135,7 +135,7 @@ export function AdminReviewsClient() {
                   <h3 className="mt-2 font-semibold text-heading">{rev.title}</h3>
                 ) : null}
                 <p className="mt-1 text-sm text-muted-foreground">{rev.comment}</p>
-                <p className="mt-2 font-mono text-[11px] text-muted-foreground">
+                <p className="mt-2 font-mono text-xs text-muted-foreground">
                   Order: {rev.orderId} · Reviewer: {rev.reviewerId}
                 </p>
               </div>

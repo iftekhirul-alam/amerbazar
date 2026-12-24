@@ -109,7 +109,7 @@ export function NotificationBell() {
       >
         <Bell className="size-4" />
         {unreadCount > 0 ? (
-          <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-highlight px-1 text-[10px] leading-4 font-bold text-white tabular-nums">
+          <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-highlight px-1 text-xs leading-4 font-bold text-white tabular-nums">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         ) : null}
@@ -163,7 +163,7 @@ export function NotificationBell() {
                     <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
                       {item.message}
                     </p>
-                    <p className="mt-1 text-[10px] text-muted-foreground">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       {formatRelativeDate(item.createdAt)}
                     </p>
                   </Link>

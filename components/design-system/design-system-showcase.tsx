@@ -138,8 +138,8 @@ export function DesignSystemShowcase() {
             <Sparkles aria-hidden="true" />
             AmerBazar · আমার বাজার
           </Badge>
-          <h1 className="text-display max-w-3xl">Design System</h1>
-          <p className="text-body mt-4 max-w-2xl text-base">
+          <h1 className="type-display max-w-3xl">Design System</h1>
+          <p className="type-body mt-4 max-w-2xl text-base">
             Reusable emerald &amp; amber visual language built on Tailwind CSS v4
             and shadcn/ui (<code className="font-mono text-sm">@base-ui/react</code>
             ) for consistent, accessible marketplace experiences across public
@@ -191,15 +191,15 @@ export function DesignSystemShowcase() {
           />
           <div className="mt-8 divide-y divide-border/70 rounded-2xl border border-border/80 bg-background">
             <div className="p-6">
-              <p className="text-overline mb-2">Overline · 12px Uppercase</p>
-              <p className="text-display">Pre-owned goods, trusted neighbors.</p>
+              <p className="type-overline mb-2">Overline · 12px Uppercase</p>
+              <p className="type-display">Pre-owned goods, trusted neighbors.</p>
             </div>
             <div className="p-6">
-              <p className="text-heading">Heading — Discover curated finds</p>
-              <p className="text-subheading mt-2">
+              <p className="type-heading">Heading — Discover curated finds</p>
+              <p className="type-subheading mt-2">
                 Subheading — Verified sellers across Bangladesh
               </p>
-              <p className="text-body mt-2 max-w-2xl">
+              <p className="type-body mt-2 max-w-2xl">
                 Body — Every listing is reviewed before going live, backed by
                 transparent ratings, seller verification, and server-verified
                 checkout.
@@ -218,7 +218,7 @@ export function DesignSystemShowcase() {
           <div className="grid gap-8 lg:grid-cols-2">
             <Card>
               <CardHeader>
-                <p className="text-overline">03 · Buttons</p>
+                <p className="type-overline">03 · Buttons</p>
                 <CardTitle>Variants &amp; sizes</CardTitle>
                 <CardDescription>
                   Built on Base UI Button with accessible focus rings and tactile
@@ -254,7 +254,7 @@ export function DesignSystemShowcase() {
 
             <Card>
               <CardHeader>
-                <p className="text-overline">04 · Badges</p>
+                <p className="type-overline">04 · Badges</p>
                 <CardTitle>Semantic &amp; marketplace states</CardTitle>
                 <CardDescription>
                   Consistent labels for conditions, moderation status, and
@@ -307,7 +307,7 @@ export function DesignSystemShowcase() {
           <div className="grid gap-8 lg:grid-cols-[1.25fr_0.75fr]">
             <Card>
               <CardHeader>
-                <p className="text-overline">05 · Forms</p>
+                <p className="type-overline">05 · Forms</p>
                 <CardTitle>Accessible form controls</CardTitle>
                 <CardDescription>
                   Unified Input, Select, Textarea, Checkbox, and FormField error
@@ -373,7 +373,7 @@ export function DesignSystemShowcase() {
 
             <Card>
               <CardHeader>
-                <p className="text-overline">06 · Dialogs</p>
+                <p className="type-overline">06 · Dialogs</p>
                 <CardTitle>Modal interactions</CardTitle>
                 <CardDescription>
                   Keyboard-accessible dialogs built on Base UI with backdrop blur

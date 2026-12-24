@@ -44,10 +44,10 @@ export default function BecomeSellerPage() {
           <Badge variant="accent" className="mb-3">
             Seller Onboarding
           </Badge>
-          <h1 className="text-display max-w-3xl">
+          <h1 className="type-display max-w-3xl">
             Turn pre-owned items into trusted income.
           </h1>
-          <p className="text-body mt-3 max-w-2xl text-base">
+          <p className="type-body mt-3 max-w-2xl text-base">
             Apply to become an approved seller on AmerBazar. Track your review
             status here — listing creation unlocks automatically once an admin
             approves your account.

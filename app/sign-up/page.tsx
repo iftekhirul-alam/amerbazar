@@ -18,8 +18,8 @@ export default async function SignUpPage() {
   return (
     <div className="bg-hero-mesh px-4 py-16 md:py-24">
       <div className="animate-fade-up mx-auto w-full max-w-md">
-        <p className="text-overline">Join AmerBazar</p>
-        <h1 className="text-heading mt-1.5 sm:text-3xl">Create your account</h1>
+        <p className="type-overline">Join AmerBazar</p>
+        <h1 className="type-heading mt-1.5 sm:text-3xl">Create your account</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           Register as a Buyer to discover deals, or as a Seller to submit your
           store for admin approval.

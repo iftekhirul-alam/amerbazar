@@ -141,7 +141,7 @@ export function BuyerPaymentsClient() {
                         {p.transactionId}
                       </p>
                       {p.refundRefId ? (
-                        <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                        <p className="mt-0.5 font-mono text-xs text-muted-foreground">
                           Refund: {p.refundRefId}
                         </p>
                       ) : null}

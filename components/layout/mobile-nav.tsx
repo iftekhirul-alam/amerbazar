@@ -93,7 +93,7 @@ export function MobileNav() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <p className="truncate text-sm font-medium">{user.name}</p>
-                    <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
+                    <Badge variant="secondary" className="px-1.5 py-0 text-xs">
                       {roleLabels[user.role]}
                     </Badge>
                   </div>

@@ -46,10 +46,10 @@ export default function AboutPage() {
           <Badge variant="secondary" className="mb-4">
             Our Mission · আমার বাজার
           </Badge>
-          <h1 className="text-display max-w-3xl">
+          <h1 className="type-display max-w-3xl">
             Making pre-owned buying feel safe, modern, and local.
           </h1>
-          <p className="text-body mt-4 max-w-2xl text-base sm:text-lg">
+          <p className="type-body mt-4 max-w-2xl text-base sm:text-lg">
             AmerBazar started with a simple idea: people shouldn&apos;t have to
             gamble with unverified social media posts just to buy a reliable
             used laptop, camera, or chair.
@@ -71,17 +71,17 @@ export default function AboutPage() {
               </div>
             </div>
             <div className="space-y-4">
-              <p className="text-overline">Who we are</p>
-              <h2 className="text-heading">
+              <p className="type-overline">Who we are</p>
+              <h2 className="type-heading">
                 Built for communities across Bangladesh
               </h2>
-              <p className="text-body">
+              <p className="type-body">
                 From students upgrading laptops in Dhanmondi to photographers
                 passing along mirrorless gear in Banani and families furnishing
                 apartments in Chattogram and Sylhet, AmerBazar brings everyone
                 into one moderated, easy-to-use marketplace.
               </p>
-              <p className="text-body">
+              <p className="type-body">
                 Our three-role platform connects buyers, admin-approved sellers,
                 and community moderators — backed by transparent ratings and
                 clear order tracking.

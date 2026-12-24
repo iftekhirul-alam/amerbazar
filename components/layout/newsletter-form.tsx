@@ -78,7 +78,7 @@ export function NewsletterForm() {
           {error}
         </p>
       ) : (
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Get fresh community deals &amp; seller tips. UI preview only — no spam.
         </p>
       )}
