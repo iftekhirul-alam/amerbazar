@@ -3,12 +3,17 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
+  CreditCard,
   Heart,
   LayoutDashboard,
+  MessageSquare,
   Package,
   Settings,
   ShieldCheck,
+  ShoppingBag,
   Store,
+  Tags,
+  Users,
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -24,26 +29,29 @@ type NavItem = {
 
 const navByRole: Record<DashboardRole, NavItem[]> = {
   user: [
-    { title: "Overview", href: "/dashboard", icon: LayoutDashboard, exact: true },
-    { title: "Wishlist", href: "/dashboard/wishlist", icon: Heart },
+    { title: "Overview", href: "/dashboard/user", icon: LayoutDashboard, exact: true },
+    { title: "Orders", href: "/dashboard/user/orders", icon: ShoppingBag },
+    { title: "Reviews", href: "/dashboard/user/reviews", icon: MessageSquare },
+    { title: "Wishlist", href: "/dashboard/user/wishlist", icon: Heart },
     { title: "Become a Seller", href: "/become-a-seller", icon: Store },
-    { title: "Settings", href: "/profile", icon: Settings, exact: true },
+    { title: "Profile", href: "/profile", icon: Settings, exact: true },
   ],
   seller: [
-    { title: "Overview", href: "/dashboard", icon: LayoutDashboard, exact: true },
-    { title: "My Listings", href: "/dashboard/listings", icon: Package },
-    { title: "Wishlist", href: "/dashboard/wishlist", icon: Heart },
-    { title: "Settings", href: "/profile", icon: Settings, exact: true },
+    { title: "Overview", href: "/dashboard/seller", icon: LayoutDashboard, exact: true },
+    { title: "Listings", href: "/dashboard/seller/listings", icon: Package },
+    { title: "Sales", href: "/dashboard/seller/sales", icon: Store },
+    { title: "Purchases", href: "/dashboard/seller/purchases", icon: ShoppingBag },
+    { title: "Profile", href: "/profile", icon: Settings, exact: true },
   ],
   admin: [
-    { title: "Overview", href: "/dashboard", icon: LayoutDashboard, exact: true },
-    {
-      title: "Moderate Listings",
-      href: "/dashboard/admin/listings",
-      icon: ShieldCheck,
-    },
-    { title: "Wishlist", href: "/dashboard/wishlist", icon: Heart },
-    { title: "Settings", href: "/profile", icon: Settings, exact: true },
+    { title: "Overview", href: "/dashboard/admin", icon: LayoutDashboard, exact: true },
+    { title: "Users", href: "/dashboard/admin/users", icon: Users },
+    { title: "Sellers", href: "/dashboard/admin/sellers", icon: Store },
+    { title: "Listings", href: "/dashboard/admin/listings", icon: ShieldCheck },
+    { title: "Categories", href: "/dashboard/admin/categories", icon: Tags },
+    { title: "Orders", href: "/dashboard/admin/orders", icon: ShoppingBag },
+    { title: "Transactions", href: "/dashboard/admin/transactions", icon: CreditCard },
+    { title: "Reviews", href: "/dashboard/admin/reviews", icon: MessageSquare },
   ],
 }
 
@@ -66,12 +74,12 @@ export function DashboardSidebar({ role }: { role: DashboardRole }) {
         {role === "seller" ? (
           <span className="inline-flex items-center gap-1.5">
             <Store className="size-3.5" aria-hidden="true" />
-            Seller
+            Seller Hub
           </span>
         ) : role === "admin" ? (
-          "Admin"
+          "Admin Console"
         ) : (
-          "Buyer"
+          "Buyer Hub"
         )}
       </p>
       {items.map((item) => {

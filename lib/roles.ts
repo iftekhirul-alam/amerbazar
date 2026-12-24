@@ -4,9 +4,12 @@ import type { AuthUser, SellerStatus, UserRole } from "@/lib/auth-types"
 export function dashboardPathFor(role: UserRole): string {
   switch (role) {
     case "admin":
+      return "/dashboard/admin"
     case "seller":
+      return "/dashboard/seller"
+    case "user":
     default:
-      return "/dashboard"
+      return "/dashboard/user"
   }
 }
 

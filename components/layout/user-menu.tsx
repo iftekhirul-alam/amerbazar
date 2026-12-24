@@ -120,12 +120,12 @@ export function UserMenu({ user }: { user: AuthUser }) {
           <LayoutDashboard />
           Dashboard
         </DropdownMenuItem>
-        <DropdownMenuItem render={<Link href="/dashboard/wishlist" />}>
+        <DropdownMenuItem render={<Link href="/dashboard/user/wishlist" />}>
           <Heart />
           Wishlist
         </DropdownMenuItem>
         {isApprovedSeller(user) && user.role !== "admin" ? (
-          <DropdownMenuItem render={<Link href="/dashboard/listings" />}>
+          <DropdownMenuItem render={<Link href="/dashboard/seller/listings" />}>
             <Store />
             My Listings
           </DropdownMenuItem>
