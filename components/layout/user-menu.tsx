@@ -7,9 +7,8 @@ import { toast } from "sonner"
 import { ChevronDown, LayoutDashboard, LogOut, Settings } from "lucide-react"
 
 import { useAuth } from "@/components/auth/use-auth"
-import type { AuthUser } from "@/lib/auth-types"
-import { dashboardPathFor } from "@/lib/roles"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -18,6 +17,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import type { AuthUser } from "@/lib/auth-types"
+import { dashboardPathFor, roleLabels } from "@/lib/roles"
 
 function initials(name: string) {
   return name
@@ -32,7 +33,6 @@ export function UserMenu({ user }: { user: AuthUser }) {
   const { signOut } = useAuth()
   const router = useRouter()
 
-  // Each role has its own dashboard; customers also have the order history.
   const dashboardHref = dashboardPathFor(user.role)
 
   async function handleSignOut() {
@@ -48,30 +48,41 @@ export function UserMenu({ user }: { user: AuthUser }) {
         render={
           <Button
             variant="ghost"
-            className="h-9 gap-2 pr-2 pl-1"
+            className="h-9 gap-2 rounded-full pr-2.5 pl-1"
             aria-label="Open profile menu"
           />
         }
       >
         <Avatar size="sm">
           {user.image ? <AvatarImage src={user.image} alt="" /> : null}
-          <AvatarFallback>{initials(user.name)}</AvatarFallback>
+          <AvatarFallback className="bg-secondary text-secondary-foreground">
+            {initials(user.name)}
+          </AvatarFallback>
         </Avatar>
-        <span className="hidden max-w-32 truncate text-sm font-medium sm:inline">
+        <span className="hidden max-w-28 truncate text-sm font-medium sm:inline">
           {user.name}
         </span>
         <ChevronDown className="size-4 text-muted-foreground" />
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-60">
-        <div className="flex items-center gap-2 px-2 py-2">
+      <DropdownMenuContent align="end" className="w-64">
+        <div className="flex items-center gap-2.5 px-2 py-2">
           <Avatar>
             {user.image ? <AvatarImage src={user.image} alt="" /> : null}
-            <AvatarFallback>{initials(user.name)}</AvatarFallback>
+            <AvatarFallback className="bg-secondary text-secondary-foreground">
+              {initials(user.name)}
+            </AvatarFallback>
           </Avatar>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium">{user.name}</p>
-            <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <p className="truncate text-sm font-semibold">{user.name}</p>
+              <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
+                {roleLabels[user.role]}
+              </Badge>
+            </div>
+            <p className="truncate text-xs text-muted-foreground">
+              {user.email}
+            </p>
           </div>
         </div>
 

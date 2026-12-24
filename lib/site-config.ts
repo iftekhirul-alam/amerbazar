@@ -6,15 +6,16 @@ import type { UserRole } from "@/lib/auth-types"
  */
 export const siteConfig = {
   name: "AmerBazar",
+  banglaName: "আমার বাজার",
   tagline: "Community buy & sell marketplace for pre-owned goods.",
   description:
-    "A starter workspace for AmerBazar, a community buy & sell marketplace for pre-owned goods.",
+    "AmerBazar (আমার বাজার) is Bangladesh's trusted community marketplace for buying and selling verified pre-owned electronics, furniture, fashion, bikes, and everyday essentials.",
   contact: {
-    phone: "",
-    phoneHref: "",
+    phone: "+880 1700-123456",
+    phoneHref: "tel:+8801700123456",
     email: "hello@amerbazar.com",
     emailHref: "mailto:hello@amerbazar.com",
-    address: "",
+    address: "Road 11, Banani, Dhaka 1213, Bangladesh",
   },
 }
 
@@ -26,7 +27,13 @@ export type NavLink = {
 }
 
 /** Links every visitor sees, signed in or not. */
-export const mainNav: NavLink[] = [{ title: "Home", href: "/" }]
+export const mainNav: NavLink[] = [
+  { title: "Home", href: "/", exact: true },
+  { title: "Browse Listings", href: "/listings" },
+  { title: "Categories", href: "/categories" },
+  { title: "About Us", href: "/about" },
+  { title: "Contact", href: "/contact" },
+]
 
 /** Extra links a signed-in user only sees for their own role. */
 export const roleNav: Record<UserRole, NavLink[]> = {
@@ -37,16 +44,20 @@ export const roleNav: Record<UserRole, NavLink[]> = {
 
 export const footerNav: { title: string; links: NavLink[] }[] = [
   {
-    title: "Explore",
+    title: "Quick Links",
     links: [
       { title: "Home", href: "/" },
-      { title: "Sign In", href: "/sign-in" },
-      { title: "Sign Up", href: "/sign-up" },
+      { title: "Browse Listings", href: "/listings" },
+      { title: "Categories", href: "/categories" },
+      { title: "About Us", href: "/about" },
+      { title: "Contact", href: "/contact" },
     ],
   },
   {
     title: "Account",
     links: [
+      { title: "Login", href: "/sign-in" },
+      { title: "Register", href: "/sign-up" },
       { title: "Dashboard", href: "/dashboard" },
       { title: "Profile Settings", href: "/profile" },
     ],
@@ -63,8 +74,8 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
 export type SocialName = "instagram" | "facebook" | "x" | "youtube"
 
 export const socialLinks: { name: SocialName; label: string; href: string }[] = [
-  { name: "instagram", label: "Instagram", href: "https://instagram.com" },
   { name: "facebook", label: "Facebook", href: "https://facebook.com" },
   { name: "x", label: "X", href: "https://x.com" },
+  { name: "instagram", label: "Instagram", href: "https://instagram.com" },
   { name: "youtube", label: "YouTube", href: "https://youtube.com" },
 ]
