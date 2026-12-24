@@ -70,13 +70,13 @@ export function CheckoutClient({
         setCreatedOrderId(order.id)
       }
 
-      const { gatewayUrl } = await dashboardApi.initSslcommerz(orderId)
-      window.location.assign(gatewayUrl)
+      const { checkoutUrl } = await dashboardApi.initStripeCheckout(orderId)
+      window.location.assign(checkoutUrl)
     } catch (err) {
       const msg =
         err instanceof Error
           ? err.message
-          : "Could not start SSLCommerz checkout."
+          : "Could not start Stripe Checkout."
       setPaymentError(msg)
       toast.error(msg)
       setSubmitting(false)
@@ -98,8 +98,8 @@ export function CheckoutClient({
           Checkout
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Enter your shipping details and continue to SSLCommerz Sandbox to
-          complete payment securely.
+          Enter your shipping details and continue to Stripe Checkout to pay
+          securely.
         </p>
       </div>
 
@@ -215,11 +215,11 @@ export function CheckoutClient({
               <div className="rounded-xl border border-primary/15 bg-secondary/40 p-3.5 text-xs text-secondary-foreground">
                 <p className="flex items-center gap-1.5 font-semibold text-heading">
                   <Lock className="size-3.5 text-primary" />
-                  SSLCommerz Sandbox Checkout
+                  Stripe Hosted Checkout
                 </p>
                 <p className="mt-1 leading-relaxed">
                   Your payable total is calculated and verified exclusively by
-                  AmerBazar-Server. After payment, SSLCommerz redirects you back
+                  AmerBazar-Server. After payment, Stripe redirects you back
                   here automatically.
                 </p>
               </div>
@@ -233,14 +233,14 @@ export function CheckoutClient({
                 {submitting ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    Redirecting to SSLCommerz…
+                    Redirecting to Stripe…
                   </>
                 ) : (
                   <>
                     <CreditCard className="size-4" />
                     {createdOrderId
-                      ? "Retry SSLCommerz Payment"
-                      : "Pay with SSLCommerz"}
+                      ? "Retry Stripe Payment"
+                      : "Pay with Stripe"}
                   </>
                 )}
               </Button>
@@ -284,7 +284,7 @@ export function CheckoutClient({
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Payment gateway</span>
-                <span className="font-medium text-heading">SSLCommerz</span>
+                <span className="font-medium text-heading">Stripe</span>
               </div>
               <div className="flex justify-between border-t border-border/70 pt-3 text-base">
                 <span className="font-semibold text-heading">Total</span>
@@ -297,8 +297,8 @@ export function CheckoutClient({
             <div className="flex items-start gap-2 rounded-xl border border-border/70 bg-background p-3 text-xs text-muted-foreground">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
               <p>
-                Never share your card PIN or OTP outside the official SSLCommerz
-                payment window.
+                Card details are entered only on Stripe&apos;s encrypted
+                checkout page and never touch AmerBazar servers.
               </p>
             </div>
           </CardContent>

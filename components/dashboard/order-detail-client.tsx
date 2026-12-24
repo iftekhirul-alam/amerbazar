@@ -173,17 +173,17 @@ export function OrderDetailClient({
     order.paymentStatus === "unpaid"
   const canReview = isBuyer && order.status === "delivered" && !reviewSubmitted
 
-  async function handlePayWithSslcommerz() {
+  async function handlePayWithStripe() {
     if (!order) return
     setBusy(true)
     try {
-      const { gatewayUrl } = await dashboardApi.initSslcommerz(order.id)
-      window.location.assign(gatewayUrl)
+      const { checkoutUrl } = await dashboardApi.initStripeCheckout(order.id)
+      window.location.assign(checkoutUrl)
     } catch (err) {
       toast.error(
         err instanceof Error
           ? err.message
-          : "Could not initialize SSLCommerz payment."
+          : "Could not initialize Stripe Checkout."
       )
       setBusy(false)
     }
@@ -244,7 +244,7 @@ export function OrderDetailClient({
                   {canPay ? (
                     <Button
                       disabled={busy}
-                      onClick={() => void handlePayWithSslcommerz()}
+                      onClick={() => void handlePayWithStripe()}
                       className="rounded-full"
                     >
                       {busy ? (
@@ -253,8 +253,8 @@ export function OrderDetailClient({
                         <CreditCard className="size-4" />
                       )}
                       {order.paymentStatus === "failed"
-                        ? "Retry Payment (SSLCommerz)"
-                        : "Pay with SSLCommerz"}
+                        ? "Retry Payment (Stripe)"
+                        : "Pay with Stripe"}
                     </Button>
                   ) : null}
                   {canShip ? (
@@ -447,19 +447,19 @@ export function OrderDetailClient({
                       }
                     />
                   </div>
-                  {payment.valId ? (
+                  {payment.stripeSessionId ? (
                     <div className="flex justify-between gap-2">
-                      <span className="text-muted-foreground">Val ID</span>
+                      <span className="text-muted-foreground">Session ID</span>
                       <span className="truncate font-mono text-xs text-heading">
-                        {payment.valId}
+                        {payment.stripeSessionId}
                       </span>
                     </div>
                   ) : null}
-                  {payment.bankTranId ? (
+                  {payment.stripePaymentIntentId ? (
                     <div className="flex justify-between gap-2">
-                      <span className="text-muted-foreground">Bank Ref</span>
+                      <span className="text-muted-foreground">Payment Intent</span>
                       <span className="truncate font-mono text-xs text-heading">
-                        {payment.bankTranId}
+                        {payment.stripePaymentIntentId}
                       </span>
                     </div>
                   ) : null}

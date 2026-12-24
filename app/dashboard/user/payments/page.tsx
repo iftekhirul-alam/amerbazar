@@ -15,7 +15,7 @@ export default async function BuyerPaymentsPage() {
     <DashboardShell
       role={roleLabels[user.role]}
       title="Payment history"
-      description="Track your SSLCommerz transactions, verification status, and any processed refunds."
+      description="Track your Stripe transactions, verification status, and any processed refunds."
     >
       <BuyerPaymentsClient />
     </DashboardShell>

@@ -31,7 +31,7 @@ export default async function CheckoutFailPage({
               <p className="text-sm text-muted-foreground">
                 {reason
                   ? reason
-                  : "SSLCommerz could not verify or complete your payment. Your card or account was not charged."}
+                  : "Stripe could not verify or complete your payment. Your card was not charged."}
               </p>
             </div>
 

@@ -304,8 +304,8 @@ export function AdminTransactionsClient() {
               {refundTarget
                 ? ` (${formatMoney(refundTarget.amount, refundTarget.currency)})`
                 : ""}
-              . SSLCommerz refunds are dispatched server-side when a bank
-              transaction ID is recorded.
+              . Stripe refunds are dispatched server-side when a payment
+              intent ID is recorded.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={submitRefund} className="space-y-4">

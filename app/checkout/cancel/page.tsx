@@ -29,9 +29,9 @@ export default async function CheckoutCancelPage({
                 Payment cancelled
               </h1>
               <p className="text-sm text-muted-foreground">
-                You cancelled the SSLCommerz checkout before completing payment.
-                You can retry payment from your order page anytime before the
-                reservation expires.
+                You cancelled the Stripe Checkout session before completing
+                payment. You can retry payment from your order page anytime
+                before the reservation expires.
               </p>
             </div>
 

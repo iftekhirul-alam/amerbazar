@@ -56,8 +56,8 @@ export type PaymentRecord = {
   orderId: string
   orderNumber?: string
   transactionId: string
-  valId?: string
-  bankTranId?: string
+  stripeSessionId?: string
+  stripePaymentIntentId?: string
   amount: number
   currency: "BDT" | "USD"
   method: "stripe" | "sslcommerz" | "card" | "bkash" | "nagad"
@@ -271,18 +271,45 @@ export const dashboardApi = {
   },
 
   // Payments
-  async initSslcommerz(
+  async initStripeCheckout(
     orderId: string
-  ): Promise<{ payment: PaymentRecord; gatewayUrl: string }> {
-    const res = await apiFetch("/api/payments/sslcommerz/init", {
+  ): Promise<{ payment: PaymentRecord; sessionId: string; checkoutUrl: string }> {
+    const res = await apiFetch("/api/payments/stripe/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ orderId }),
     })
     return (
       await parseJson<{
-        data: { payment: PaymentRecord; gatewayUrl: string }
-      }>(res, "Could not initialize SSLCommerz payment.")
+        data: { payment: PaymentRecord; sessionId: string; checkoutUrl: string }
+      }>(res, "Could not initialize Stripe Checkout.")
+    ).data
+  },
+  async verifyStripeSession(input: {
+    sessionId: string
+    orderId?: string
+  }): Promise<{
+    ok: boolean
+    alreadyPaid: boolean
+    orderId: string
+    transactionId: string
+    payment: PaymentRecord
+  }> {
+    const res = await apiFetch("/api/payments/stripe/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    })
+    return (
+      await parseJson<{
+        data: {
+          ok: boolean
+          alreadyPaid: boolean
+          orderId: string
+          transactionId: string
+          payment: PaymentRecord
+        }
+      }>(res, "Could not verify Stripe payment.")
     ).data
   },
   async listMyPayments(

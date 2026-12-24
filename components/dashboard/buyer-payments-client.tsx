@@ -95,7 +95,7 @@ export function BuyerPaymentsClient() {
         <EmptyState
           icon={<CreditCard className="size-6" />}
           title="No payments yet"
-          description="Payments you make through SSLCommerz checkout will appear here."
+          description="Payments you make through Stripe Checkout will appear here."
           actions={
             <ButtonLink href="/listings" className="rounded-full">
               Browse Listings

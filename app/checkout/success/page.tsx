@@ -1,9 +1,8 @@
 import type { Metadata } from "next"
-import { CheckCircle2 } from "lucide-react"
 
+import { StripeSuccessClient } from "@/components/checkout/stripe-success-client"
 import { Container, Section } from "@/components/layout/container"
-import { ButtonLink } from "@/components/ui/button-link"
-import { Card, CardContent } from "@/components/ui/card"
+import { requireUser } from "@/lib/server-session"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = { title: "Payment Successful" }
@@ -11,59 +10,19 @@ export const metadata: Metadata = { title: "Payment Successful" }
 export default async function CheckoutSuccessPage({
   searchParams,
 }: {
-  searchParams: Promise<{ orderId?: string; tranId?: string }>
+  searchParams: Promise<{ session_id?: string; orderId?: string }>
 }) {
-  const { orderId, tranId } = await searchParams
+  const { session_id: sessionId, orderId } = await searchParams
+  await requireUser(
+    sessionId
+      ? `/checkout/success?session_id=${encodeURIComponent(sessionId)}${orderId ? `&orderId=${encodeURIComponent(orderId)}` : ""}`
+      : "/checkout/success"
+  )
 
   return (
     <Section className="py-14 md:py-20">
       <Container size="sm">
-        <Card className="shadow-surface border-border/80">
-          <CardContent className="flex flex-col items-center space-y-5 p-8 text-center sm:p-10">
-            <span className="flex size-16 items-center justify-center rounded-full bg-secondary text-primary">
-              <CheckCircle2 className="size-9" aria-hidden="true" />
-            </span>
-
-            <div className="space-y-2">
-              <h1 className="font-heading text-2xl font-bold text-heading">
-                Payment verified
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                Your SSLCommerz transaction has been confirmed server-side and
-                your order is now ready for fulfillment.
-              </p>
-            </div>
-
-            {tranId ? (
-              <div className="w-full rounded-xl border border-border/70 bg-muted/40 px-4 py-3 text-xs">
-                <p className="text-muted-foreground">Transaction ID</p>
-                <p className="mt-0.5 font-mono font-semibold text-heading">
-                  {tranId}
-                </p>
-              </div>
-            ) : null}
-
-            <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:justify-center">
-              <ButtonLink
-                href={
-                  orderId
-                    ? `/dashboard/user/orders/${encodeURIComponent(orderId)}`
-                    : "/dashboard/user/orders"
-                }
-                className="rounded-full"
-              >
-                View Order Details
-              </ButtonLink>
-              <ButtonLink
-                href="/dashboard/user/payments"
-                variant="outline"
-                className="rounded-full"
-              >
-                Payment History
-              </ButtonLink>
-            </div>
-          </CardContent>
-        </Card>
+        <StripeSuccessClient sessionId={sessionId} orderId={orderId} />
       </Container>
     </Section>
   )
