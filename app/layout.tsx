@@ -3,6 +3,7 @@ import { Geist_Mono, Inter, Plus_Jakarta_Sans } from "next/font/google"
 import Script from "next/script"
 
 import "./globals.css"
+import { AiAssistantWidget } from "@/components/assistant/ai-assistant-widget"
 import { Footer } from "@/components/layout/footer"
 import { Navbar } from "@/components/layout/navbar"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -59,6 +60,7 @@ export default function RootLayout({
             <main className="flex-1">{children}</main>
             <Footer />
           </div>
+          <AiAssistantWidget />
           <Toaster />
         </ThemeProvider>
       </body>
