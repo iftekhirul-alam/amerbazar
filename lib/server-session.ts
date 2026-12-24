@@ -3,7 +3,7 @@ import { redirect } from "next/navigation"
 
 import { SERVER_API_URL } from "@/lib/api-url"
 import { toAuthUser, type AuthUser, type UserRole } from "@/lib/auth-types"
-import { dashboardPathFor } from "@/lib/roles"
+import { isApprovedSeller } from "@/lib/roles"
 
 /**
  * Read the signed-in user on the server (Server Components, layouts).
@@ -39,7 +39,13 @@ export async function getServerSession(): Promise<AuthUser | null> {
         name: string
         email: string
         role?: string | null
+        sellerStatus?: string | null
+        isBanned?: boolean | null
         image?: string | null
+        phone?: string | null
+        address?: string | null
+        businessName?: string | null
+        businessDescription?: string | null
       }
     } | null
 
@@ -50,7 +56,7 @@ export async function getServerSession(): Promise<AuthUser | null> {
   }
 }
 
-/** Any signed-in user, otherwise the sign-in page (with a way back). */
+/** Any signed-in, non-banned user, otherwise redirect to sign-in or unauthorized. */
 export async function requireUser(currentPath: string): Promise<AuthUser> {
   const user = await getServerSession()
 
@@ -58,12 +64,16 @@ export async function requireUser(currentPath: string): Promise<AuthUser> {
     redirect(`/sign-in?next=${encodeURIComponent(currentPath)}`)
   }
 
+  if (user.isBanned) {
+    redirect("/unauthorized")
+  }
+
   return user
 }
 
 /**
- * A signed-in user holding one of `allowed` roles. Anyone else is sent to the
- * dashboard for their own role rather than a dead end.
+ * A signed-in user holding one of `allowed` roles. Anyone else is redirected
+ * to `/unauthorized`.
  */
 export async function requireRole(
   allowed: UserRole[],
@@ -72,7 +82,23 @@ export async function requireRole(
   const user = await requireUser(currentPath)
 
   if (!allowed.includes(user.role)) {
-    redirect(dashboardPathFor(user.role))
+    redirect("/unauthorized")
+  }
+
+  return user
+}
+
+/**
+ * Requires an approved seller (or admin). Pending/rejected sellers are sent
+ * to `/become-a-seller` to check their application status.
+ */
+export async function requireApprovedSeller(
+  currentPath: string
+): Promise<AuthUser> {
+  const user = await requireUser(currentPath)
+
+  if (!isApprovedSeller(user)) {
+    redirect("/become-a-seller")
   }
 
   return user

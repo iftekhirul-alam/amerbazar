@@ -2,18 +2,28 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { Loader2, Store, User } from "lucide-react"
+import { Loader2, Store, User, UserPlus } from "lucide-react"
 import { toast } from "sonner"
 
 import { authClient } from "@/lib/auth-client"
-import { PASSWORD_HINT, PASSWORD_MIN_LENGTH, validatePassword } from "@/lib/password"
+import {
+  PASSWORD_HINT,
+  PASSWORD_MIN_LENGTH,
+  validatePassword,
+} from "@/lib/password"
 import { dashboardPathFor } from "@/lib/roles"
 import { cn } from "@/lib/utils"
-import { AuthDivider, GoogleAuthButton } from "@/components/auth/google-auth-button"
+import {
+  AuthDivider,
+  GoogleAuthButton,
+} from "@/components/auth/google-auth-button"
 import { ImageInput } from "@/components/images/image-input"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { FormField } from "@/components/ui/form-field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 
 type SignupRole = "user" | "seller"
 
@@ -32,16 +42,28 @@ const ROLE_OPTIONS: {
   {
     value: "seller",
     title: "Seller",
-    description: "List pre-owned items and manage sales",
+    description: "Apply to sell (pending admin approval)",
     icon: Store,
   },
 ]
+
+function formatSignUpError(err: { status?: number; message?: string }) {
+  if (err.status === 422 || /already exists|already registered/i.test(err.message ?? "")) {
+    return err.message ?? "An account with this email already exists."
+  }
+  if (err.status === 403) {
+    return err.message ?? "Registration request was blocked by server security rules."
+  }
+  return err.message ?? "Could not create your account. Please try again."
+}
 
 export function SignUpForm() {
   const router = useRouter()
   const [name, setName] = React.useState("")
   const [email, setEmail] = React.useState("")
   const [role, setRole] = React.useState<SignupRole>("user")
+  const [businessName, setBusinessName] = React.useState("")
+  const [businessDescription, setBusinessDescription] = React.useState("")
   const [images, setImages] = React.useState<string[]>([])
   const [password, setPassword] = React.useState("")
   const [confirm, setConfirm] = React.useState("")
@@ -55,7 +77,7 @@ export function SignUpForm() {
     setSuccess(null)
 
     if (name.trim().length < 2) {
-      const message = "Please enter your full name."
+      const message = "Please enter your full name (at least 2 characters)."
       setError(message)
       toast.error(message)
       return
@@ -84,24 +106,45 @@ export function SignUpForm() {
         password,
         ...(images[0] ? { image: images[0] } : {}),
         role,
-      } as Parameters<typeof authClient.signUp.email>[0] & { role: SignupRole }
+        ...(role === "seller" && businessName.trim()
+          ? { businessName: businessName.trim() }
+          : {}),
+        ...(role === "seller" && businessDescription.trim()
+          ? { businessDescription: businessDescription.trim() }
+          : {}),
+      } as Parameters<typeof authClient.signUp.email>[0] & {
+        role: SignupRole
+        businessName?: string
+        businessDescription?: string
+      }
 
       const { error: authError } = await authClient.signUp.email(payload)
 
       if (authError) {
-        const message = authError.message ?? "Could not create your account."
+        const message = formatSignUpError(authError)
         setError(message)
         toast.error(message)
         return
       }
 
-      setSuccess("Account created successfully! Redirecting to your dashboard…")
-      toast.success("Account created! Welcome to AmerBazar.")
-      router.push(dashboardPathFor(role))
+      const destination =
+        role === "seller" ? "/become-a-seller" : dashboardPathFor(role)
+
+      setSuccess(
+        role === "seller"
+          ? "Seller account created! Redirecting to your application status…"
+          : "Account created successfully! Redirecting to your dashboard…"
+      )
+      toast.success(
+        role === "seller"
+          ? "Account created! Your seller application is pending admin review."
+          : "Account created! Welcome to AmerBazar."
+      )
+      router.push(destination)
       router.refresh()
     } catch {
       const message =
-        "Could not reach the server. Is amerbazar-server running on port 8000?"
+        "Could not reach AmerBazar-Server. Ensure it is running on port 8000."
       setError(message)
       toast.error(message)
     } finally {
@@ -114,7 +157,7 @@ export function SignUpForm() {
       {error ? (
         <p
           role="alert"
-          className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          className="rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
         >
           {error}
         </p>
@@ -123,7 +166,7 @@ export function SignUpForm() {
       {success ? (
         <p
           role="status"
-          className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300"
+          className="rounded-xl border border-success/30 bg-success/10 px-3.5 py-2.5 text-sm text-success"
         >
           {success}
         </p>
@@ -148,13 +191,13 @@ export function SignUpForm() {
                 disabled={pending}
                 onClick={() => setRole(option.value)}
                 className={cn(
-                  "flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors",
+                  "flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition-colors",
                   selected
-                    ? "border-primary bg-primary/5 text-foreground ring-1 ring-primary"
+                    ? "border-primary bg-secondary/55 text-foreground ring-1 ring-primary"
                     : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
                 )}
               >
-                <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                <span className="flex items-center gap-1.5 text-sm font-semibold text-heading">
                   <Icon className="size-4 text-primary" aria-hidden="true" />
                   {option.title}
                 </span>
@@ -167,8 +210,37 @@ export function SignUpForm() {
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="name">Full name</Label>
+      {role === "seller" ? (
+        <div className="space-y-3 rounded-xl border border-highlight/30 bg-accent/40 p-4">
+          <Badge variant="warning">Pending approval required to list items</Badge>
+          <FormField
+            id="businessName"
+            label="Shop / Business name (optional)"
+            hint="Defaults to your full name if left blank."
+          >
+            <Input
+              id="businessName"
+              value={businessName}
+              onChange={(event) => setBusinessName(event.target.value)}
+              placeholder="e.g. Banani Camera Hub"
+            />
+          </FormField>
+          <FormField
+            id="businessDescription"
+            label="What do you sell? (optional)"
+          >
+            <Textarea
+              id="businessDescription"
+              rows={2}
+              value={businessDescription}
+              onChange={(event) => setBusinessDescription(event.target.value)}
+              placeholder="Briefly describe your pre-owned items…"
+            />
+          </FormField>
+        </div>
+      ) : null}
+
+      <FormField id="name" label="Full name" required>
         <Input
           id="name"
           name="name"
@@ -176,12 +248,11 @@ export function SignUpForm() {
           required
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="Alex Doe"
+          placeholder="Your full name"
         />
-      </div>
+      </FormField>
 
-      <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+      <FormField id="email" label="Email address" required>
         <Input
           id="email"
           name="email"
@@ -192,10 +263,9 @@ export function SignUpForm() {
           onChange={(event) => setEmail(event.target.value)}
           placeholder="you@example.com"
         />
-      </div>
+      </FormField>
 
-      <div className="space-y-2">
-        <Label htmlFor="password">Password</Label>
+      <FormField id="password" label="Password" required hint={PASSWORD_HINT}>
         <Input
           id="password"
           name="password"
@@ -207,11 +277,9 @@ export function SignUpForm() {
           onChange={(event) => setPassword(event.target.value)}
           placeholder={PASSWORD_HINT}
         />
-        <p className="text-xs text-muted-foreground">{PASSWORD_HINT}</p>
-      </div>
+      </FormField>
 
-      <div className="space-y-2">
-        <Label htmlFor="confirm">Confirm password</Label>
+      <FormField id="confirm" label="Confirm password" required>
         <Input
           id="confirm"
           name="confirm"
@@ -222,7 +290,7 @@ export function SignUpForm() {
           onChange={(event) => setConfirm(event.target.value)}
           placeholder="Repeat your password"
         />
-      </div>
+      </FormField>
 
       <ImageInput
         id="signup-avatar"
@@ -234,8 +302,17 @@ export function SignUpForm() {
         disabled={pending}
       />
 
-      <Button type="submit" className="w-full" disabled={pending}>
-        {pending ? <Loader2 className="animate-spin" /> : null}
+      <Button
+        type="submit"
+        size="lg"
+        className="h-11 w-full rounded-full font-semibold"
+        disabled={pending}
+      >
+        {pending ? (
+          <Loader2 className="animate-spin" aria-hidden="true" />
+        ) : (
+          <UserPlus className="size-4" aria-hidden="true" />
+        )}
         {pending ? "Creating account…" : "Create account"}
       </Button>
 

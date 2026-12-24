@@ -4,7 +4,13 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { ChevronDown, LayoutDashboard, LogOut, Settings } from "lucide-react"
+import {
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Settings,
+  Store,
+} from "lucide-react"
 
 import { useAuth } from "@/components/auth/use-auth"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -18,7 +24,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import type { AuthUser } from "@/lib/auth-types"
-import { dashboardPathFor, roleLabels } from "@/lib/roles"
+import {
+  dashboardPathFor,
+  isApprovedSeller,
+  roleLabels,
+  sellerStatusLabels,
+} from "@/lib/roles"
 
 function initials(name: string) {
   return name
@@ -34,6 +45,7 @@ export function UserMenu({ user }: { user: AuthUser }) {
   const router = useRouter()
 
   const dashboardHref = dashboardPathFor(user.role)
+  const showSellerLink = user.role !== "admin" && !isApprovedSeller(user)
 
   async function handleSignOut() {
     await signOut()
@@ -65,7 +77,7 @@ export function UserMenu({ user }: { user: AuthUser }) {
         <ChevronDown className="size-4 text-muted-foreground" />
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-64">
+      <DropdownMenuContent align="end" className="w-68">
         <div className="flex items-center gap-2.5 px-2 py-2">
           <Avatar>
             {user.image ? <AvatarImage src={user.image} alt="" /> : null}
@@ -74,7 +86,7 @@ export function UserMenu({ user }: { user: AuthUser }) {
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <p className="truncate text-sm font-semibold">{user.name}</p>
               <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
                 {roleLabels[user.role]}
@@ -83,6 +95,20 @@ export function UserMenu({ user }: { user: AuthUser }) {
             <p className="truncate text-xs text-muted-foreground">
               {user.email}
             </p>
+            {user.role === "seller" && user.sellerStatus !== "none" ? (
+              <Badge
+                variant={
+                  user.sellerStatus === "approved"
+                    ? "success"
+                    : user.sellerStatus === "rejected"
+                      ? "destructive"
+                      : "warning"
+                }
+                className="mt-1 px-1.5 py-0 text-[10px]"
+              >
+                {sellerStatusLabels[user.sellerStatus]}
+              </Badge>
+            ) : null}
           </div>
         </div>
 
@@ -92,6 +118,14 @@ export function UserMenu({ user }: { user: AuthUser }) {
           <LayoutDashboard />
           Dashboard
         </DropdownMenuItem>
+        {showSellerLink ? (
+          <DropdownMenuItem render={<Link href="/become-a-seller" />}>
+            <Store />
+            {user.sellerStatus === "pending"
+              ? "Seller Application Status"
+              : "Become a Seller"}
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuItem render={<Link href="/profile" />}>
           <Settings />
           Profile Settings

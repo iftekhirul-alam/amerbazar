@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { Loader2 } from "lucide-react"
+import { Loader2, LogIn } from "lucide-react"
 import { toast } from "sonner"
 
 import { authClient } from "@/lib/auth-client"
@@ -10,8 +10,21 @@ import { primaryRole } from "@/lib/auth-types"
 import { dashboardPathFor, safeNextPath } from "@/lib/roles"
 import { AuthDivider, GoogleAuthButton } from "@/components/auth/google-auth-button"
 import { Button } from "@/components/ui/button"
+import { FormField } from "@/components/ui/form-field"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+
+function formatSignInError(err: { status?: number; message?: string; code?: string }) {
+  if (err.status === 401 || /invalid email or password/i.test(err.message ?? "")) {
+    return "Invalid email or password. Please check your credentials and try again."
+  }
+  if (err.status === 403) {
+    return err.message ?? "Your request was blocked or your account is suspended."
+  }
+  if (err.status === 429) {
+    return "Too many login attempts. Please wait a moment and try again."
+  }
+  return err.message ?? "Could not sign in. Please try again."
+}
 
 export function SignInForm({ next }: { next?: string }) {
   const router = useRouter()
@@ -25,6 +38,14 @@ export function SignInForm({ next }: { next?: string }) {
     event.preventDefault()
     setError(null)
     setSuccess(null)
+
+    if (!email.trim() || !password) {
+      const message = "Please enter both your email address and password."
+      setError(message)
+      toast.error(message)
+      return
+    }
+
     setPending(true)
 
     try {
@@ -35,7 +56,7 @@ export function SignInForm({ next }: { next?: string }) {
       })
 
       if (authError) {
-        const message = authError.message ?? "Invalid email or password."
+        const message = formatSignInError(authError)
         setError(message)
         toast.error(message)
         return
@@ -56,13 +77,11 @@ export function SignInForm({ next }: { next?: string }) {
 
       setSuccess("Signed in successfully. Redirecting…")
       toast.success("Signed in successfully.")
-      // The session store updates immediately; refreshing lets Server
-      // Components (which cannot see the cookie change) re-render too.
       router.push(target)
       router.refresh()
     } catch {
       const message =
-        "Could not reach the server. Is amerbazar-server running on port 8000?"
+        "Could not reach AmerBazar-Server. Ensure it is running on port 8000."
       setError(message)
       toast.error(message)
     } finally {
@@ -75,7 +94,7 @@ export function SignInForm({ next }: { next?: string }) {
       {error ? (
         <p
           role="alert"
-          className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          className="rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
         >
           {error}
         </p>
@@ -84,14 +103,13 @@ export function SignInForm({ next }: { next?: string }) {
       {success ? (
         <p
           role="status"
-          className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300"
+          className="rounded-xl border border-success/30 bg-success/10 px-3.5 py-2.5 text-sm text-success"
         >
           {success}
         </p>
       ) : null}
 
-      <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+      <FormField id="email" label="Email address" required>
         <Input
           id="email"
           name="email"
@@ -103,10 +121,9 @@ export function SignInForm({ next }: { next?: string }) {
           placeholder="you@example.com"
           aria-invalid={error ? true : undefined}
         />
-      </div>
+      </FormField>
 
-      <div className="space-y-2">
-        <Label htmlFor="password">Password</Label>
+      <FormField id="password" label="Password" required>
         <Input
           id="password"
           name="password"
@@ -117,11 +134,20 @@ export function SignInForm({ next }: { next?: string }) {
           onChange={(event) => setPassword(event.target.value)}
           placeholder="Your password"
         />
-      </div>
+      </FormField>
 
-      <Button type="submit" className="w-full" disabled={pending}>
-        {pending ? <Loader2 className="animate-spin" /> : null}
-        {pending ? "Signing in…" : "Sign in"}
+      <Button
+        type="submit"
+        size="lg"
+        className="h-11 w-full rounded-full font-semibold"
+        disabled={pending}
+      >
+        {pending ? (
+          <Loader2 className="animate-spin" aria-hidden="true" />
+        ) : (
+          <LogIn className="size-4" aria-hidden="true" />
+        )}
+        {pending ? "Signing in…" : "Login"}
       </Button>
 
       <AuthDivider />

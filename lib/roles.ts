@@ -1,4 +1,4 @@
-import type { UserRole } from "@/lib/auth-types"
+import type { AuthUser, SellerStatus, UserRole } from "@/lib/auth-types"
 
 /** Where each role lands after sign-in and from the profile dropdown. */
 export function dashboardPathFor(role: UserRole): string {
@@ -20,8 +20,23 @@ export function safeNextPath(next?: string | null): string | null {
   return next
 }
 
+export function isApprovedSeller(user: Pick<AuthUser, "role" | "sellerStatus"> | null): boolean {
+  if (!user) return false
+  return (
+    user.role === "admin" ||
+    (user.role === "seller" && user.sellerStatus === "approved")
+  )
+}
+
 export const roleLabels: Record<UserRole, string> = {
-  user: "User",
+  user: "Buyer",
   seller: "Seller",
   admin: "Admin",
+}
+
+export const sellerStatusLabels: Record<SellerStatus, string> = {
+  none: "",
+  pending: "Pending Approval",
+  approved: "Approved Seller",
+  rejected: "Application Rejected",
 }

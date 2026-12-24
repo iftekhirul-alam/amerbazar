@@ -48,9 +48,9 @@ export default function BecomeSellerPage() {
             Turn pre-owned items into trusted income.
           </h1>
           <p className="text-body mt-3 max-w-2xl text-base">
-            Tell us a bit about what you sell. Preview application UI — backend
-            submission and private document storage connect during the auth &amp;
-            API integration phase.
+            Apply to become an approved seller on AmerBazar. Track your review
+            status here — listing creation unlocks automatically once an admin
+            approves your account.
           </p>
         </Container>
       </Section>
@@ -83,8 +83,7 @@ export default function BecomeSellerPage() {
               <CardHeader>
                 <CardTitle>Seller application</CardTitle>
                 <CardDescription>
-                  Complete the details below to preview the seller onboarding
-                  workflow.
+                  Connected live to AmerBazar-Server seller applications API.
                 </CardDescription>
               </CardHeader>
               <CardContent>

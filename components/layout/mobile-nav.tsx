@@ -108,6 +108,19 @@ export function MobileNav() {
                 onClick={close}
                 className="rounded-xl px-3 py-2.5"
               />
+              {user.role !== "admin" &&
+              !(user.role === "seller" && user.sellerStatus === "approved") ? (
+                <NavLink
+                  href="/become-a-seller"
+                  title={
+                    user.sellerStatus === "pending"
+                      ? "Seller Application"
+                      : "Become a Seller"
+                  }
+                  onClick={close}
+                  className="rounded-xl px-3 py-2.5"
+                />
+              ) : null}
               <NavLink
                 href="/profile"
                 title="Profile Settings"

@@ -3,12 +3,17 @@
 import { jwtClient } from "better-auth/client/plugins"
 import { createAuthClient } from "better-auth/react"
 
+import { API_URL } from "@/lib/api-url"
+
 /**
- * Browser-side Better Auth client. It calls the server on port 8000 and sends
- * the session cookie with every request, plus supports JWKS/JWT retrieval via
- * `jwtClient()`.
+ * Browser-side Better Auth client. Uses `API_URL` (port 8000 locally, or the
+ * same-origin `/api/*` rewrite target in production) with credentialed cookies
+ * and `jwtClient()` for short-lived Bearer JWT retrieval.
  */
 export const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000",
+  baseURL: API_URL,
+  fetchOptions: {
+    credentials: "include",
+  },
   plugins: [jwtClient()],
 })
