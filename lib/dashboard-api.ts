@@ -330,6 +330,25 @@ export const dashboardApi = {
     })
     return (await parseJson<{ data: PaymentRecord }>(res, "Could not refund payment.")).data
   },
+  async downloadPaymentReceipt(id: string, orderNumber?: string): Promise<void> {
+    const res = await apiFetch(`/api/payments/${encodeURIComponent(id)}/receipt`)
+    if (!res.ok) {
+      const payload = (await res.json().catch(() => null)) as ApiErrorPayload
+      throw new Error(
+        extractApiError(payload, "Could not download PDF receipt.").message
+      )
+    }
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    const safeOrder = (orderNumber || id).replace(/[^A-Za-z0-9-_]/g, "")
+    a.href = url
+    a.download = `amerbazar-receipt-${safeOrder}.pdf`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+  },
   async getPaymentByOrder(orderId: string): Promise<PaymentRecord | null> {
     const res = await apiFetch(`/api/payments/order/${encodeURIComponent(orderId)}`)
     if (res.status === 404) return null

@@ -10,6 +10,7 @@ import { Container } from "@/components/layout/container"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import { NavLink } from "@/components/layout/nav-link"
 import { NavbarSearch } from "@/components/layout/navbar-search"
+import { NotificationBell } from "@/components/layout/notification-bell"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { UserMenu } from "@/components/layout/user-menu"
 import { Button } from "@/components/ui/button"
@@ -62,6 +63,8 @@ export function Navbar() {
           </Button>
 
           <ThemeToggle />
+
+          {user ? <NotificationBell /> : null}
 
           {isLoading ? (
             <div

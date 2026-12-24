@@ -2,12 +2,15 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
   ArrowLeft,
   CheckCircle2,
   CreditCard,
+  FileDown,
   Loader2,
   MapPin,
+  MessageSquare,
   Star,
   Truck,
   XCircle,
@@ -32,6 +35,7 @@ import {
 } from "@/lib/dashboard-api"
 import { formatDate } from "@/lib/format"
 import { formatMoney } from "@/lib/marketplace-api"
+import { messagesApi } from "@/lib/messages-api"
 
 export function OrderDetailClient({
   orderId,
@@ -44,6 +48,7 @@ export function OrderDetailClient({
   viewerRole: UserRole
   backHref: string
 }) {
+  const router = useRouter()
   const [order, setOrder] = React.useState<OrderRecord | null>(null)
   const [payment, setPayment] = React.useState<PaymentRecord | null>(null)
   const [loading, setLoading] = React.useState(true)
@@ -173,6 +178,39 @@ export function OrderDetailClient({
     order.paymentStatus === "unpaid"
   const canReview = isBuyer && order.status === "delivered" && !reviewSubmitted
 
+  async function handleMessagePeer() {
+    if (!order) return
+    setBusy(true)
+    try {
+      const convo = await messagesApi.startConversation({
+        listingId: order.listingId,
+        orderId: order.id,
+      })
+      router.push(`/dashboard/messages?conversation=${encodeURIComponent(convo.id)}`)
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not open conversation."
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleDownloadReceipt() {
+    if (!payment || !order) return
+    setBusy(true)
+    try {
+      await dashboardApi.downloadPaymentReceipt(payment.id, order.orderNumber)
+      toast.success("PDF receipt downloaded.")
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not download receipt."
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function handlePayWithStripe() {
     if (!order) return
     setBusy(true)
@@ -298,6 +336,17 @@ export function OrderDetailClient({
                     >
                       <XCircle className="size-4" />
                       Cancel Order
+                    </Button>
+                  ) : null}
+                  {(isBuyer || isSeller) ? (
+                    <Button
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => void handleMessagePeer()}
+                      className="rounded-full"
+                    >
+                      <MessageSquare className="size-4" />
+                      Message {isBuyer ? "Seller" : "Buyer"}
                     </Button>
                   ) : null}
                 </div>
@@ -474,6 +523,18 @@ export function OrderDetailClient({
                         </p>
                       ) : null}
                     </div>
+                  ) : null}
+                  {(payment.status === "paid" || payment.status === "refunded") ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => void handleDownloadReceipt()}
+                      className="mt-2 w-full rounded-full"
+                    >
+                      <FileDown className="size-4" />
+                      Download PDF Receipt
+                    </Button>
                   ) : null}
                 </>
               ) : (

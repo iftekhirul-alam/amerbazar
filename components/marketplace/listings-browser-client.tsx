@@ -8,6 +8,7 @@ import {
   RotateCcw,
   Search,
   SlidersHorizontal,
+  Sparkles,
   X,
 } from "lucide-react"
 
@@ -46,6 +47,7 @@ export function ListingsBrowserClient({
   const locationParam = searchParams.get("location") ?? ""
   const minPriceParam = searchParams.get("minPrice") ?? ""
   const maxPriceParam = searchParams.get("maxPrice") ?? ""
+  const featuredParam = searchParams.get("featured") === "true"
   const sortParam = (searchParams.get("sort") as ListingSort | null) ?? "newest"
   const pageParam = Math.max(1, Number(searchParams.get("page") ?? 1) || 1)
 
@@ -105,6 +107,7 @@ export function ListingsBrowserClient({
         location: locationParam || undefined,
         minPrice: minPriceParam ? Number(minPriceParam) : undefined,
         maxPrice: maxPriceParam ? Number(maxPriceParam) : undefined,
+        featured: featuredParam ? true : undefined,
         sort: sortParam,
         page: pageParam,
         limit: PAGE_LIMIT,
@@ -131,6 +134,7 @@ export function ListingsBrowserClient({
   }, [
     activeCategory?.id,
     conditionParam,
+    featuredParam,
     locationParam,
     maxPriceParam,
     minPriceParam,
@@ -145,7 +149,8 @@ export function ListingsBrowserClient({
     conditionParam !== "all" ||
     Boolean(locationParam) ||
     Boolean(minPriceParam) ||
-    Boolean(maxPriceParam)
+    Boolean(maxPriceParam) ||
+    featuredParam
 
   function handleSearchSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -274,6 +279,20 @@ export function ListingsBrowserClient({
                     <option value="popular">Most Viewed</option>
                   </Select>
                 </div>
+
+                <Button
+                  type="button"
+                  variant={featuredParam ? "default" : "outline"}
+                  aria-pressed={featuredParam}
+                  onClick={() => {
+                    setLoading(true)
+                    pushParams({ featured: featuredParam ? null : "true" })
+                  }}
+                  className="h-10 rounded-xl"
+                >
+                  <Sparkles className="size-4" aria-hidden="true" />
+                  Featured
+                </Button>
 
                 <Button
                   type="button"

@@ -2,7 +2,8 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ChevronLeft, ChevronRight, CreditCard } from "lucide-react"
+import { ChevronLeft, ChevronRight, CreditCard, FileDown } from "lucide-react"
+import { toast } from "sonner"
 
 import { PaymentStatusBadge } from "@/components/dashboard/dashboard-widgets"
 import { EmptyState } from "@/components/feedback/empty-state"
@@ -23,7 +24,22 @@ export function BuyerPaymentsClient() {
   const [statusFilter, setStatusFilter] = React.useState("all")
   const [page, setPage] = React.useState(1)
   const [loading, setLoading] = React.useState(true)
+  const [downloadingId, setDownloadingId] = React.useState<string | null>(null)
   const [error, setError] = React.useState<string | null>(null)
+
+  async function handleReceipt(p: PaymentRecord) {
+    setDownloadingId(p.id)
+    try {
+      await dashboardApi.downloadPaymentReceipt(p.id, p.orderNumber)
+      toast.success("PDF receipt downloaded.")
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not download receipt."
+      )
+    } finally {
+      setDownloadingId(null)
+    }
+  }
 
   React.useEffect(() => {
     let active = true
@@ -114,6 +130,7 @@ export function BuyerPaymentsClient() {
                   <th className="px-4 py-3">Amount</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Date</th>
+                  <th className="px-4 py-3 text-right">Receipt</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/70">
@@ -150,6 +167,22 @@ export function BuyerPaymentsClient() {
                     </td>
                     <td className="px-4 py-3 text-xs whitespace-nowrap text-muted-foreground">
                       {formatDate(p.paidAt ?? p.createdAt)}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      {p.status === "paid" || p.status === "refunded" ? (
+                        <Button
+                          variant="outline"
+                          size="xs"
+                          disabled={downloadingId === p.id}
+                          onClick={() => void handleReceipt(p)}
+                          className="rounded-full"
+                        >
+                          <FileDown className="size-3.5" />
+                          PDF
+                        </Button>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
                     </td>
                   </tr>
                 ))}

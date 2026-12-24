@@ -3,9 +3,11 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
+  Bell,
   CreditCard,
   Heart,
   LayoutDashboard,
+  Mail,
   MessageSquare,
   Package,
   Settings,
@@ -32,6 +34,8 @@ const navByRole: Record<DashboardRole, NavItem[]> = {
     { title: "Overview", href: "/dashboard/user", icon: LayoutDashboard, exact: true },
     { title: "Orders", href: "/dashboard/user/orders", icon: ShoppingBag },
     { title: "Payments", href: "/dashboard/user/payments", icon: CreditCard },
+    { title: "Messages", href: "/dashboard/messages", icon: Mail },
+    { title: "Notifications", href: "/dashboard/notifications", icon: Bell },
     { title: "Reviews", href: "/dashboard/user/reviews", icon: MessageSquare },
     { title: "Wishlist", href: "/dashboard/user/wishlist", icon: Heart },
     { title: "Become a Seller", href: "/become-a-seller", icon: Store },
@@ -42,6 +46,8 @@ const navByRole: Record<DashboardRole, NavItem[]> = {
     { title: "Listings", href: "/dashboard/seller/listings", icon: Package },
     { title: "Sales", href: "/dashboard/seller/sales", icon: Store },
     { title: "Purchases", href: "/dashboard/seller/purchases", icon: ShoppingBag },
+    { title: "Messages", href: "/dashboard/messages", icon: Mail },
+    { title: "Notifications", href: "/dashboard/notifications", icon: Bell },
     { title: "Profile", href: "/profile", icon: Settings, exact: true },
   ],
   admin: [
@@ -53,6 +59,7 @@ const navByRole: Record<DashboardRole, NavItem[]> = {
     { title: "Orders", href: "/dashboard/admin/orders", icon: ShoppingBag },
     { title: "Transactions", href: "/dashboard/admin/transactions", icon: CreditCard },
     { title: "Reviews", href: "/dashboard/admin/reviews", icon: MessageSquare },
+    { title: "Notifications", href: "/dashboard/notifications", icon: Bell },
   ],
 }
 

@@ -1,8 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { CheckCircle2, Loader2, XCircle } from "lucide-react"
+import { CheckCircle2, FileDown, Loader2, XCircle } from "lucide-react"
+import { toast } from "sonner"
 
+import { Button } from "@/components/ui/button"
 import { ButtonLink } from "@/components/ui/button-link"
 import { Card, CardContent } from "@/components/ui/card"
 import { dashboardApi } from "@/lib/dashboard-api"
@@ -18,12 +20,15 @@ export function StripeSuccessClient({
     status: "verifying" | "verified" | "error"
     tranId?: string
     orderId?: string
+    orderNumber?: string
+    paymentId?: string
     error?: string
   }>({
     status: sessionId ? "verifying" : "error",
     orderId,
     error: sessionId ? undefined : "Missing Stripe Checkout session ID.",
   })
+  const [downloading, setDownloading] = React.useState(false)
 
   React.useEffect(() => {
     if (!sessionId) return
@@ -36,6 +41,8 @@ export function StripeSuccessClient({
           status: "verified",
           tranId: res.transactionId,
           orderId: res.orderId,
+          orderNumber: res.payment?.orderNumber,
+          paymentId: res.payment?.id,
         })
       })
       .catch((err) => {
@@ -135,7 +142,7 @@ export function StripeSuccessClient({
           </div>
         ) : null}
 
-        <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:justify-center">
+        <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:justify-center">
           <ButtonLink
             href={
               state.orderId
@@ -146,6 +153,31 @@ export function StripeSuccessClient({
           >
             View Order Details
           </ButtonLink>
+          {state.paymentId ? (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={downloading}
+              onClick={() => {
+                setDownloading(true)
+                dashboardApi
+                  .downloadPaymentReceipt(state.paymentId!, state.orderNumber)
+                  .then(() => toast.success("PDF receipt downloaded."))
+                  .catch((err) =>
+                    toast.error(
+                      err instanceof Error
+                        ? err.message
+                        : "Could not download receipt."
+                    )
+                  )
+                  .finally(() => setDownloading(false))
+              }}
+              className="rounded-full"
+            >
+              <FileDown className="size-4" />
+              Download Receipt
+            </Button>
+          ) : null}
           <ButtonLink
             href="/dashboard/user/payments"
             variant="outline"

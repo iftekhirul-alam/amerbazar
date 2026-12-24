@@ -1,7 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { ChevronLeft, ChevronRight, CreditCard, RotateCcw } from "lucide-react"
+import {
+  ChevronLeft,
+  ChevronRight,
+  CreditCard,
+  FileDown,
+  RotateCcw,
+} from "lucide-react"
 import { toast } from "sonner"
 
 import { PaymentStatusBadge } from "@/components/dashboard/dashboard-widgets"
@@ -204,6 +210,31 @@ export function AdminTransactionsClient() {
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-2">
+                        {p.status === "paid" || p.status === "refunded" ? (
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            disabled={busyId === p.id}
+                            aria-label={`Download PDF receipt for ${p.transactionId}`}
+                            onClick={() => {
+                              setBusyId(p.id)
+                              dashboardApi
+                                .downloadPaymentReceipt(p.id, p.orderNumber)
+                                .then(() => toast.success("PDF receipt downloaded."))
+                                .catch((err) =>
+                                  toast.error(
+                                    err instanceof Error
+                                      ? err.message
+                                      : "Could not download receipt."
+                                  )
+                                )
+                                .finally(() => setBusyId(null))
+                            }}
+                            className="rounded-full"
+                          >
+                            <FileDown className="size-4" />
+                          </Button>
+                        ) : null}
                         {p.status === "paid" ? (
                           <Button
                             variant="outline"

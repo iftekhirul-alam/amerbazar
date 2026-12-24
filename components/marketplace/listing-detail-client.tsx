@@ -8,11 +8,14 @@ import {
   BadgeCheck,
   Eye,
   Heart,
+  Loader2,
   MapPin,
+  MessageSquare,
   ShieldCheck,
   ShoppingBag,
   Star,
 } from "lucide-react"
+import { toast } from "sonner"
 
 import { Container, Section } from "@/components/layout/container"
 import { ProductCard } from "@/components/marketplace/product-card"
@@ -27,6 +30,7 @@ import { Button } from "@/components/ui/button"
 import { ButtonLink } from "@/components/ui/button-link"
 import { formatDate } from "@/lib/format"
 import { formatMoney, formatRelativeDate } from "@/lib/marketplace-api"
+import { messagesApi } from "@/lib/messages-api"
 import type {
   CategoryRecord,
   ListingRecord,
@@ -56,8 +60,29 @@ export function ListingDetailClient({
 }) {
   const router = useRouter()
   const [selectedImage, setSelectedImage] = React.useState(0)
+  const [messaging, setMessaging] = React.useState(false)
   const { isWishlisted, toggleWishlist } = useWishlist()
   const wishlisted = isWishlisted(listing.id)
+
+  async function handleMessageSeller() {
+    setMessaging(true)
+    try {
+      const convo = await messagesApi.startConversation({ listingId: listing.id })
+      router.push(`/dashboard/messages?conversation=${encodeURIComponent(convo.id)}`)
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : "Could not open chat with seller."
+      if (msg.toLowerCase().includes("auth")) {
+        router.push(
+          `/sign-in?next=${encodeURIComponent(`/listings/${listing.slug}`)}`
+        )
+        return
+      }
+      toast.error(msg)
+    } finally {
+      setMessaging(false)
+    }
+  }
 
   return (
     <div>
@@ -254,6 +279,21 @@ export function ListingDetailClient({
                       aria-hidden="true"
                     />
                     {wishlisted ? "Saved in Wishlist" : "Save to Wishlist"}
+                  </Button>
+
+                  <Button
+                    size="lg"
+                    variant="secondary"
+                    disabled={listing.status !== "active" || messaging}
+                    className="h-11 rounded-full font-semibold"
+                    onClick={() => void handleMessageSeller()}
+                  >
+                    {messaging ? (
+                      <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <MessageSquare className="size-4" aria-hidden="true" />
+                    )}
+                    Message Seller
                   </Button>
                 </div>
 
