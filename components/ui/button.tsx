@@ -13,6 +13,10 @@ const buttonVariants = cva(
           "border-border bg-background shadow-xs hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+        accent:
+          "bg-highlight text-highlight-foreground shadow-sm hover:-translate-y-px hover:bg-highlight/90 hover:shadow-md",
+        soft:
+          "bg-primary/10 text-primary hover:bg-primary/15 aria-expanded:bg-primary/15",
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:

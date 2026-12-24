@@ -14,6 +14,11 @@
     --color-highlight-foreground: var(--highlight-foreground);
     --color-success: var(--success);
     --color-success-foreground: var(--success-foreground);
+    --color-warning: var(--warning);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-surface: var(--surface);
+    --color-heading: var(--heading);
+    --color-body: var(--body);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -66,6 +71,11 @@
     --highlight-foreground: #ffffff;
     --success: #059669;
     --success-foreground: #ffffff;
+    --warning: #d97706;
+    --warning-foreground: #ffffff;
+    --surface: #ffffff;
+    --heading: #111827;
+    --body: #4b5563;
 
     --background: #f9fafb;
     --foreground: #111827;
@@ -108,6 +118,11 @@
     --highlight-foreground: #111827;
     --success: #10b981;
     --success-foreground: #022c22;
+    --warning: #f59e0b;
+    --warning-foreground: #111827;
+    --surface: #111a17;
+    --heading: #f9fafb;
+    --body: #cbd5e1;
 
     --background: #0b1210;
     --foreground: #f9fafb;
@@ -187,6 +202,56 @@
 @layer utilities {
     .font-display {
         font-family: var(--font-heading);
+    }
+
+    .text-display {
+        font-family: var(--font-heading);
+        font-size: clamp(2rem, 3.8vw, 3.25rem);
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        font-weight: 800;
+        color: var(--heading);
+    }
+
+    .text-heading {
+        font-family: var(--font-heading);
+        font-size: clamp(1.5rem, 2.4vw, 2rem);
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        font-weight: 700;
+        color: var(--heading);
+    }
+
+    .text-subheading {
+        font-family: var(--font-heading);
+        font-size: 1.125rem;
+        line-height: 1.35;
+        letter-spacing: -0.015em;
+        font-weight: 600;
+        color: var(--heading);
+    }
+
+    .text-body {
+        font-size: 0.9375rem;
+        line-height: 1.65;
+        color: var(--body);
+    }
+
+    .text-overline {
+        font-size: 0.75rem;
+        line-height: 1rem;
+        letter-spacing: 0.08em;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--brand);
+    }
+
+    .shadow-surface {
+        box-shadow: 0 1px 2px rgba(17, 24, 39, 0.05), 0 4px 12px -4px rgba(17, 24, 39, 0.06);
+    }
+
+    .shadow-elevated {
+        box-shadow: 0 12px 32px -12px rgba(6, 95, 70, 0.16), 0 4px 10px -4px rgba(17, 24, 39, 0.06);
     }
 
     .animate-fade-up {
