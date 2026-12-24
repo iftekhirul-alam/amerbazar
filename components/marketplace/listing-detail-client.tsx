@@ -13,7 +13,6 @@ import {
   ShoppingBag,
   Star,
 } from "lucide-react"
-import { toast } from "sonner"
 
 import { Container, Section } from "@/components/layout/container"
 import { ProductCard } from "@/components/marketplace/product-card"
@@ -229,8 +228,8 @@ export function ListingDetailClient({
                     disabled={listing.status !== "active"}
                     className="h-11 rounded-full font-semibold"
                     onClick={() =>
-                      toast.info(
-                        "Order checkout & payment flow connects in the orders/payments phase."
+                      router.push(
+                        `/checkout?listing=${encodeURIComponent(listing.slug)}`
                       )
                     }
                   >

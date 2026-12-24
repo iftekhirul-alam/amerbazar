@@ -31,6 +31,7 @@ const navByRole: Record<DashboardRole, NavItem[]> = {
   user: [
     { title: "Overview", href: "/dashboard/user", icon: LayoutDashboard, exact: true },
     { title: "Orders", href: "/dashboard/user/orders", icon: ShoppingBag },
+    { title: "Payments", href: "/dashboard/user/payments", icon: CreditCard },
     { title: "Reviews", href: "/dashboard/user/reviews", icon: MessageSquare },
     { title: "Wishlist", href: "/dashboard/user/wishlist", icon: Heart },
     { title: "Become a Seller", href: "/become-a-seller", icon: Store },

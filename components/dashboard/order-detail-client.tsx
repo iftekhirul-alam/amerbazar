@@ -156,6 +156,12 @@ export function OrderDetailClient({
   const isSeller = order.sellerId === viewerId
   const isAdmin = viewerRole === "admin"
 
+  const canPay =
+    (isBuyer || isAdmin) &&
+    order.status !== "cancelled" &&
+    order.status !== "refunded" &&
+    order.paymentStatus !== "paid" &&
+    order.paymentStatus !== "refunded"
   const canShip =
     (isSeller || isAdmin) &&
     order.status === "confirmed" &&
@@ -166,6 +172,22 @@ export function OrderDetailClient({
     order.status === "pending" &&
     order.paymentStatus === "unpaid"
   const canReview = isBuyer && order.status === "delivered" && !reviewSubmitted
+
+  async function handlePayWithSslcommerz() {
+    if (!order) return
+    setBusy(true)
+    try {
+      const { gatewayUrl } = await dashboardApi.initSslcommerz(order.id)
+      window.location.assign(gatewayUrl)
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Could not initialize SSLCommerz payment."
+      )
+      setBusy(false)
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -217,8 +239,24 @@ export function OrderDetailClient({
                 </div>
               </div>
 
-              {(canShip || canDeliver || canCancel) ? (
+              {(canPay || canShip || canDeliver || canCancel) ? (
                 <div className="flex flex-wrap gap-2 border-t border-border/70 pt-4">
+                  {canPay ? (
+                    <Button
+                      disabled={busy}
+                      onClick={() => void handlePayWithSslcommerz()}
+                      className="rounded-full"
+                    >
+                      {busy ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <CreditCard className="size-4" />
+                      )}
+                      {order.paymentStatus === "failed"
+                        ? "Retry Payment (SSLCommerz)"
+                        : "Pay with SSLCommerz"}
+                    </Button>
+                  ) : null}
                   {canShip ? (
                     <Button
                       disabled={busy}
@@ -409,6 +447,34 @@ export function OrderDetailClient({
                       }
                     />
                   </div>
+                  {payment.valId ? (
+                    <div className="flex justify-between gap-2">
+                      <span className="text-muted-foreground">Val ID</span>
+                      <span className="truncate font-mono text-xs text-heading">
+                        {payment.valId}
+                      </span>
+                    </div>
+                  ) : null}
+                  {payment.bankTranId ? (
+                    <div className="flex justify-between gap-2">
+                      <span className="text-muted-foreground">Bank Ref</span>
+                      <span className="truncate font-mono text-xs text-heading">
+                        {payment.bankTranId}
+                      </span>
+                    </div>
+                  ) : null}
+                  {payment.refundRefId ? (
+                    <div className="rounded-lg border border-border/70 bg-muted/40 p-2.5 text-xs">
+                      <p className="font-semibold text-heading">
+                        Refund Ref: {payment.refundRefId}
+                      </p>
+                      {payment.refundReason ? (
+                        <p className="mt-0.5 text-muted-foreground">
+                          {payment.refundReason}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
                 </>
               ) : (
                 <p className="text-xs text-muted-foreground">

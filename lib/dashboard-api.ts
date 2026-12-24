@@ -54,11 +54,16 @@ export type OrderRecord = {
 export type PaymentRecord = {
   id: string
   orderId: string
+  orderNumber?: string
   transactionId: string
+  valId?: string
+  bankTranId?: string
   amount: number
   currency: "BDT" | "USD"
   method: "stripe" | "sslcommerz" | "card" | "bkash" | "nagad"
   status: "pending" | "paid" | "failed" | "refunded"
+  refundRefId?: string
+  refundReason?: string
   paidAt: string | null
   refundedAt: string | null
   createdAt: string
@@ -210,6 +215,17 @@ export const dashboardApi = {
   },
 
   // Orders
+  async placeOrder(input: {
+    listingId: string
+    shippingAddress: OrderRecord["shippingAddress"]
+  }): Promise<OrderRecord> {
+    const res = await apiFetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    })
+    return (await parseJson<{ data: OrderRecord }>(res, "Could not place order.")).data
+  },
   async listMyOrders(params: { status?: string; page?: number; limit?: number } = {}) {
     const res = await apiFetch(`/api/orders/me${qs(params)}`)
     const p = await parseJson<{ data?: OrderRecord[]; meta?: PaginationMeta }>(res, "Could not load orders.")
@@ -255,6 +271,38 @@ export const dashboardApi = {
   },
 
   // Payments
+  async initSslcommerz(
+    orderId: string
+  ): Promise<{ payment: PaymentRecord; gatewayUrl: string }> {
+    const res = await apiFetch("/api/payments/sslcommerz/init", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orderId }),
+    })
+    return (
+      await parseJson<{
+        data: { payment: PaymentRecord; gatewayUrl: string }
+      }>(res, "Could not initialize SSLCommerz payment.")
+    ).data
+  },
+  async listMyPayments(
+    params: { status?: string; method?: string; page?: number; limit?: number } = {}
+  ) {
+    const res = await apiFetch(`/api/payments/me${qs(params)}`)
+    const p = await parseJson<{ data?: PaymentRecord[]; meta?: PaginationMeta }>(
+      res,
+      "Could not load payment history."
+    )
+    return { items: p.data ?? [], meta: p.meta ?? DEFAULT_META }
+  },
+  async refundPayment(id: string, reason: string): Promise<PaymentRecord> {
+    const res = await apiFetch(`/api/payments/${encodeURIComponent(id)}/refund`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reason }),
+    })
+    return (await parseJson<{ data: PaymentRecord }>(res, "Could not refund payment.")).data
+  },
   async getPaymentByOrder(orderId: string): Promise<PaymentRecord | null> {
     const res = await apiFetch(`/api/payments/order/${encodeURIComponent(orderId)}`)
     if (res.status === 404) return null
