@@ -53,7 +53,6 @@ export default function RootLayout({
         <Script id="amerbazar-theme-init" strategy="beforeInteractive">
           {`(function(){try{var t=localStorage.getItem('theme')||'system';var r=t==='system'?(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):t;var d=document.documentElement;d.classList.remove('light','dark');d.classList.add(r);d.style.colorScheme=r;}catch(e){}})();`}
         </Script>
-        <Script src="https://js.stripe.com/v3/" strategy="afterInteractive" />
         <ThemeProvider>
           <div className="flex min-h-svh flex-col">
             <Navbar />

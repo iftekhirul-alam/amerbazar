@@ -28,9 +28,10 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# env files (keep .env.example tracked)
+# env files (keep examples tracked)
 .env*
 !.env.example
+!.env.vercel.example
 
 # vercel
 .vercel

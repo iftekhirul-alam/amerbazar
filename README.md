@@ -30,7 +30,7 @@ Independent Next.js App Router frontend for **AmerBazar**, a community buy-and-s
 ```bash
 npm install
 cp .env.example .env.local
-# Adjust NEXT_PUBLIC_API_URL / NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY in .env.local
+# NEXT_PUBLIC_API_URL=http://localhost:8000 and API_PROXY_TARGET= are ready for local use
 npm run dev
 ```
 
@@ -42,9 +42,10 @@ Copy `.env.example` to `.env.local` (both `.env` and `.env.local` are git-ignore
 
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | Yes | `http://localhost:8000` | Browser-facing API origin. In production with Vercel proxy rewrites, set to the frontend origin (e.g. `https://your-frontend.vercel.app`) so session cookies stay first-party. |
-| `API_PROXY_TARGET` | Production proxy | *(empty locally)* | Server-side rewrite destination in `next.config.ts` (`/api/:path*` → backend URL). Also used directly by SSR Server Components (`SERVER_API_URL`). |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Optional | — | Stripe publishable key (`pk_test_...` / `pk_live_...`). Checkout uses server-created hosted sessions. |
+| `NEXT_PUBLIC_API_URL` | Yes | `http://localhost:8000` | Browser-facing API origin. Locally `http://localhost:8000`; on Vercel set it to the frontend origin (`https://<your-frontend>.vercel.app`) so `/api/*` goes through the same-origin rewrite and session cookies stay first-party. Inlined at build time. |
+| `API_PROXY_TARGET` | Production | *(empty locally)* | Backend URL for the `next.config.ts` `/api/:path*` rewrite and for SSR Server Components (`SERVER_API_URL`). On Vercel set it to `https://<your-backend>.vercel.app`. Read at build time, so redeploy after changing it. |
+
+Stripe Checkout is hosted by Stripe and created by `amerbazar-server`, so the frontend does not need a Stripe publishable key or Stripe.js.
 
 ## Scripts
 
@@ -59,13 +60,22 @@ Copy `.env.example` to `.env.local` (both `.env` and `.env.local` are git-ignore
 ## Deployment Instructions (Vercel)
 
 1. Push the **`amerbazar`** repository independently to GitHub.
-2. Import the repository in **Vercel** (`Framework Preset: Next.js`, `Root Directory: ./`).
-3. Configure Environment Variables in **Vercel → Settings → Environment Variables**:
-   - `NEXT_PUBLIC_API_URL` = `https://<your-frontend-domain>.vercel.app`
-   - `API_PROXY_TARGET` = `https://<your-backend-domain>` (e.g., Render URL `https://amerbazar-server.onrender.com`)
-   - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` = `pk_live_...` (or `pk_test_...` for staging)
-4. Deploy and ensure the backend's `CLIENT_ORIGINS`, `CLIENT_URL`, and `BETTER_AUTH_URL` match your deployed frontend origin (see `amerbazar-server/README.md`).
-5. Smoke-test `/`, `/listings`, `/sign-in` (verify session persists across refresh), `/checkout`, and the AI assistant widget against the live backend.
+2. Deploy **`amerbazar-server`** first (see its README — it includes a Vercel Function entrypoint at `src/index.ts`). Note its deployed URL (`https://<your-backend>.vercel.app`).
+3. In **Vercel**, choose **Add New → Project**, import the `amerbazar` repository as its own project (`Framework Preset: Next.js`, `Root Directory: ./`, Node.js `24.x` via `engines`).
+4. Add Environment Variables in **Project → Settings → Environment Variables** (Production; repeat for Preview if needed) from `.env.vercel.example`:
+   - `NEXT_PUBLIC_API_URL` = `https://<your-frontend>.vercel.app`
+   - `API_PROXY_TARGET` = `https://<your-backend>.vercel.app`
+   Both values are read at build time. Redeploy after changing them.
+5. In the backend's Vercel project, make sure `BETTER_AUTH_URL`, `CLIENT_ORIGINS`, and `CLIENT_URL` equal `https://<your-frontend>.vercel.app`, and that `NEXT_PUBLIC_API_URL` matches the frontend origin you actually open in the browser.
+6. Deploy the frontend. Because the browser uses `/api/*` on the frontend origin and Next.js rewrites to `API_PROXY_TARGET`, Better Auth cookies stay first-party on `*.vercel.app`; direct cross-origin browser calls to the backend domain are intentionally avoided.
+7. Smoke-test on the deployed domain: `/`, `/listings`, `/listings/<slug>`, `/sign-up`, `/sign-in` (session persists after refresh), a buyer–seller message, `/checkout` → Stripe hosted page → `/checkout/success`, and the AI assistant widget.
+
+### Deploy checklist notes
+
+- **MongoDB Atlas:** allow Vercel egress (`0.0.0.0/0` unless using Static IPs).
+- **Stripe webhook:** endpoint is on the backend domain (`https://<your-backend>.vercel.app/api/payments/stripe/webhook`), not the frontend.
+- **Preview deployments:** each preview has a different origin. For auth on previews, use Preview-scope variables pointing at a fixed staging origin, or verify auth on Production.
+- **Custom domains:** if you change domains later, update `NEXT_PUBLIC_API_URL`, `API_PROXY_TARGET`, backend `BETTER_AUTH_URL` / `CLIENT_ORIGINS` / `CLIENT_URL`, Google OAuth redirect URI, and the Stripe webhook URL.
 
 ## Test Credentials (Placeholders — Configure Before Grading/Demo)
 
@@ -82,7 +92,7 @@ Create these accounts in your MongoDB database (no hardcoded passwords are store
 - Image upload UI currently accepts verified `https://` image URLs; a server-side ImgBB upload proxy endpoint is not yet implemented.
 - Buyer Reviews (`/dashboard/user/reviews`) and Admin Reviews (`/dashboard/admin/reviews`) await dedicated `GET /api/reviews/me` and `GET /api/reviews` backend endpoints; submitting reviews from delivered orders works end-to-end.
 - Messaging and notification bells use visibility-aware REST polling (10s / 60s) rather than WebSockets.
-- Live deployed URLs (`amerbazar.vercel.app`) returned `404` during the latest audit — production frontend↔backend communication must be re-verified after deployment.
+- Production readiness was reviewed against Vercel (`next build` + Express preset on the backend); after the first live deploy, smoke-test the flow in step 7 above because preview/production domains differ and auth cookies are bound to the frontend origin.
 
 ## Git Commit Summary (Major Milestones)
 
